@@ -28,3 +28,11 @@ dist-ssr
 .env.local
 .env.development
 .env.production
+
+# Stockfish WASM build copied from node_modules at dev/build time (scripts/copy-stockfish.mjs)
+public/engine/
+
+# Test / tooling output
+coverage
+test-results
+.vercel
