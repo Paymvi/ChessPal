@@ -1,0 +1,15 @@
+Taxonomy for "after" — 12 rejected attempts
+  attempts with a genuine error (TP):        7
+  attempts rejected only for strictness:     0
+  attempts that were entirely false positives: 5
+  failure instances: TP 7 · STRICT 0 · FP 6
+
+Categories:
+  FP        5  mate wording (negation)
+  TP        2  phantom piece
+  TP        1  impossible move
+  TP        1  spoiler
+  TP        1  impossible opponent move
+  TP        1  unsupported mate claim
+  FP        1  plan read as location
+  TP        1  wrong colour

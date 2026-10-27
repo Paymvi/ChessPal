@@ -50,7 +50,9 @@ When you press **Get Hint**:
 5. Deterministic code computes the facts: SAN for every move, the best move, the evaluation
    from your perspective, the grade for your last move, material, pieces left undefended,
    checks, mate-in-one, opponent threats, castling / en passant / promotion availability,
-   pawn structure and king safety.
+   pawn structure and king safety — plus a piece list, development status for both sides,
+   what each candidate move does (develops a knight, castles, opens a bishop's diagonal,
+   attacks or protects a piece) and how much material the engine line actually nets.
 6. The language model receives those facts as data and returns a strict JSON object
    (OpenAI Structured Outputs) containing only explanation text.
 7. A fact checker cross-checks the text against the verified data. On failure the model
@@ -64,19 +66,24 @@ When you press **Get Hint**:
 
 ### Tutor safety: how hallucinations are kept away from the player
 
-The fact checker ([server/narrativeValidator.ts](server/narrativeValidator.ts)) rejects an explanation if it:
+The fact checker ([server/narrativeValidator.ts](server/narrativeValidator.ts)) first works out what each piece of notation in the text *means* ([server/moveReferences.ts](server/moveReferences.ts)): a move ("Play Nf3", "...e5", "push d4", "castle kingside"), a piece name ("your Nf3 knight"), or just a square ("pressure on f7", "the d4 square", "the a1–h8 diagonal"). It then rejects an explanation if it:
 
-- mentions a move that isn't legal now and isn't part of a verified engine line, recent history or a computed threat
-- recommends any move other than Stockfish's best move, or brings unrelated moves into the best-move explanation
-- describes a piece "on" a square where no such piece stands (in the current position, recent positions, or along the engine line)
-- mentions checkmate when no mate exists in the data, or claims "mate in N" for an N the engine didn't report
-- writes numeric evaluations itself (the app shows the engine's numbers)
-- reveals the best move to Intermediate or Advanced players before they ask
+- mentions a move that isn't legal in any position under discussion and isn't part of a verified engine line, recent history, a computed threat or a legal idea for the opponent
+- describes a move in words that isn't possible ("move the bishop from c1 to g5" through its own pawn)
+- recommends any move other than Stockfish's best move, or brings the player's own unverified plans into the best-move explanation
+- describes a piece "on" a square where no such piece stands, or with the wrong colour ("your bishop on c4" when it's the opponent's); a hypothetical placement ("a knight on d5 would…") must at least be reachable
+- writes a check (+) or mate (#) mark on a move that doesn't give check or mate
+- mentions checkmate when no mate exists in the data (plain denials such as "there is no forced mate" are fine), or claims "mate in N" for an N the engine didn't report
+- says a move "wins a pawn / the queen / material" when the engine line doesn't actually net that much (an exchange, or a pawn the line wins back, is not "winning" it)
+- claims a material edge when material is level, or writes numeric evaluations itself
+- reveals the best move to Intermediate or Advanced players before they ask (Advanced may compare it inside a neutral list of engine candidates)
 - contradicts the move grade (for example, calling a "Good" move a blunder)
 
-Theme tags the data can't support (such as "en passant" when none is possible) are dropped silently.
+Theme tags the data can't support are dropped silently, and there are at most five. A piece is only tagged **hanging piece** when it is undefended and the engine's best move wins it; a piece that is merely attacked is tagged **piece under attack**.
 
-This substantially reduces bad advice, but it can't prove every English sentence correct. A model could still give a weak or vague *reason* for a correct move. The moves, evaluations and grades shown are always the engine's.
+If the first answer fails, the model gets one retry with the specific problems, a short "how to fix it" note per rule and its own previous answer to edit. In local development (`npm run dev` / `npm run preview`) every rejection is printed to the terminal as a readable report; production logs only rule names.
+
+This substantially reduces bad advice, but it can't prove every English sentence correct. A model could still give a weak or vague *reason* for a correct move. The moves, evaluations and grades shown are always the engine's. See [TUTOR_RELIABILITY_REPORT.md](TUTOR_RELIABILITY_REPORT.md) for measured acceptance rates and the remaining limitations.
 
 ---
 
@@ -89,7 +96,7 @@ This substantially reduces bad advice, but it can't prove every English sentence
 | **Intermediate** (≈1000–1600) | Club learners | Behind **Show best move** | Shown | Hidden | Points to the area, piece or idea, without solving it |
 | **Advanced** (≈1600+) | Strong players | Behind **Show best move** | Shown | Shown (top 3) | Concise, critical factors, candidates |
 
-For Intermediate and Advanced, the fact checker rejects any explanation that names the best move in the summary or guidance.
+For Intermediate and Advanced, the fact checker rejects any explanation that names the best move in the summary or guidance (including pawn moves such as "play d4" and castling described in words). Advanced guidance may list it only inside a neutral list of at least two engine candidates, with no ranking words.
 
 ---
 
@@ -226,16 +233,29 @@ npm run test:browser -- --with-ai                  # also exercises your configu
 npm run test:browser -- --screenshots=./shots      # save screenshots
 ```
 
-The Vitest suite (197 tests) covers:
+The Vitest suite (277 tests) covers:
 
 - **Chess rules:** legal/illegal moves, pins, FEN generation and round-trips, castling both sides, losing castling rights, castling through check, en passant and its expiry, promotion and underpromotion, check, checkmate, stalemate, insufficient material, threefold repetition, the fifty-move rule, SAN disambiguation and UCI ↔ SAN conversion.
 - **Real Stockfish** (WASM, running in Node through ChessPal's own engine client) on a set of deterministic positions in [tests/fixtures/positions.ts](tests/fixtures/positions.ts): hanging piece, fork, pin, mate in one, back-rank mate, mate threat, losing move, quiet positional move, equal position, castling, en passant and promotion. Also cancellation-and-drain, hard timeouts and every strength level.
 - **Engine client failure modes** with a scriptable fake worker: crashes, hangs, init failures, unsupported browsers, FEN/UCI injection attempts.
 - **Tutor server:** request validation, game replay, stale-analysis rejection, move grading, every fact-checker rule against realistic hallucinations, retry, fallback, missing configuration, OpenAI error mapping (without leaking key fragments), rate limiting, caching and the HTTP layer.
+- **Tutor reliability regressions:** real explanations the old fact checker wrongly rejected (pawn-move best moves, "your Bf1 and Ng1", "a6 stops Nb5", "there is no forced mate"), each paired with a near-miss that must still fail, plus an adversarial set (illegal moves, wrong engine move, phantom pieces, fake mates and evaluations, false check marks, "wins a pawn" in an exchange, wrong bishop colour, spoilers).
 - **Game controller race conditions:** human move → engine move, restart during engine calculation, stale hints after a move, duplicate hint requests, engine failure and retry, difficulty changes mid-search, and playing as Black.
 - **UI:** accessible board labels, roving keyboard focus, the promotion dialog, best-move spoiler control, settings persistence, the checkmate banner, and the unsupported-speech fallback.
 
 The browser smoke test drives the production build in a real Chromium-based browser (it finds an installed Chrome or Edge; set `CHESSPAL_BROWSER` to override). It covers playing moves, Stockfish replies, hints, settings, restarting mid-search, playing as Black, keyboard focus, and phone layouts at 375 px and 320 px.
+
+### Tutor reliability harness
+
+A separate Vitest project ([vitest.reliability.config.ts](vitest.reliability.config.ts), never part of `npm test`) measures how often real model explanations pass the fact checker:
+
+```bash
+npm run reliability:corpus                       # real Stockfish → tests/reliability/corpus.generated.json (slow)
+npm run reliability:live                         # live OpenAI run over the corpus (uses API credits)
+RELIABILITY_REPLAY=<label> npm run reliability:replay   # re-check recorded outputs with the current fact checker (no API calls)
+```
+
+`reliability:live` accepts `RELIABILITY_LABEL`, `RELIABILITY_CONCURRENCY`, `RELIABILITY_LIMIT` and `RELIABILITY_CATEGORY`. Results (per-attempt pass/fail, rule ids, the model's JSON) are written to `tests/reliability/results/`. The API key is read from the environment or `.env` and never printed or recorded. Methodology and measured results: [TUTOR_RELIABILITY_REPORT.md](TUTOR_RELIABILITY_REPORT.md).
 
 ---
 
@@ -300,7 +320,7 @@ docs/history/           original project documents (historical)
 
 ## Limitations
 
-- **The AI can still be unhelpful.** The fact checker blocks the common failure modes, but it can't verify the *reasoning* in free text. An explanation can be vague or oversimplified while still being consistent with the engine.
+- **The AI can still be unhelpful.** The fact checker blocks the common failure modes, but it can't verify the *reasoning* in free text. An explanation can be vague or oversimplified while still being consistent with the engine, and semantic claims such as "c3 stops ...Na5" or which side an idea belongs to are not checked. See [TUTOR_RELIABILITY_REPORT.md](TUTOR_RELIABILITY_REPORT.md).
 - **Engine strength on phones.** Analysis targets depth 18 but stops after 15 s; on slow devices it may finish at a lower depth (the depth used is shown with every hint). The lite network is weaker than full Stockfish, though still far stronger than any human.
 - **Approximate opponent ratings.** See [Computer Difficulty](#computer-difficulty).
 - **Server trust boundary.** Engine evaluations are computed in the browser. The server verifies that every line is legal for the position but can't independently verify the numbers. A modified client could only mislead its own tutor.

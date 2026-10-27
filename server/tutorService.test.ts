@@ -47,7 +47,12 @@ describe('tutor service', () => {
     const service = createTutorService({ narrator: n, logger: silent });
     const body = (await call(service)).body as TutorResponse;
     expect(n.calls).toBe(2);
-    expect(n.prompts[1]).toMatch(/rejected by the fact checker/);
+    // The retry gets specific, structured feedback plus the rejected answer to edit.
+    expect(n.prompts[1]).toMatch(/fact checker rejected your previous answer/);
+    expect(n.prompts[1]).toMatch(/\[guidance\] guidance recommends Qh5 instead of the engine's best move Nf3/);
+    expect(n.prompts[1]).toMatch(/In guidance, recommend only the engine move/);
+    expect(n.prompts[1]).toContain('"guidance":"Play Qh5!"');
+    expect(n.prompts[0]).not.toMatch(/rejected/);
     expect(body.source).toBe('ai');
   });
 
@@ -57,8 +62,47 @@ describe('tutor service', () => {
     const body = (await call(service)).body as TutorResponse;
     expect(n.calls).toBe(2);
     expect(body.source).toBe('engine');
-    expect(body.notice).toMatch(/fact check/);
+    // Honest about the fallback, and clear that the engine facts are still trustworthy.
+    expect(body.notice).toMatch(/couldn't verify every claim in the AI tutor's explanation/);
+    expect(body.notice).toMatch(/Stockfish's analysis/);
     expect(body.narrative.guidance).toBe('Stockfish recommends Nf3.');
+  });
+
+  it('development diagnostics explain each rejection; production logs only rule ids', async () => {
+    const devWarn = vi.fn();
+    const n1 = narrator(goodNarrative({ guidance: 'Play Qh5!', summary: 'The bishop on g5 is strong.' }), goodNarrative());
+    await call(createTutorService({ narrator: n1, logger: { ...silent, warn: devWarn }, verboseDiagnostics: true }));
+    const report = String(devWarn.mock.calls[0][0]);
+    expect(report).toMatch(/^Tutor validation failed/);
+    expect(report).toMatch(/Position: rnbqkbnr\/pppp1ppp/);
+    expect(report).toMatch(/Skill:\s+beginner/);
+    expect(report).toMatch(/Attempt:\s+1/);
+    expect(report).toMatch(/- \[piece-square\] summary refers to a bishop on g5, but there is none/);
+    expect(report).toMatch(/- \[guidance-other-move\]/);
+    expect(report).toMatch(/guidance: Play Qh5!/);
+
+    const prodWarn = vi.fn();
+    const n2 = narrator(goodNarrative({ guidance: 'Play Qh5!' }), goodNarrative());
+    await call(createTutorService({ narrator: n2, logger: { ...silent, warn: prodWarn } }));
+    expect(prodWarn).toHaveBeenCalledWith('AI explanation rejected by fact checker', { attempt: 1, rules: ['guidance-other-move'] });
+    expect(JSON.stringify(prodWarn.mock.calls)).not.toMatch(/Qh5/);
+  });
+
+  it('reports a trace of every attempt (reliability harness)', async () => {
+    const traces: unknown[] = [];
+    const n = narrator(goodNarrative({ guidance: 'Play Qh5!' }), goodNarrative());
+    await call(createTutorService({ narrator: n, logger: silent, onTrace: (t) => traces.push(t) }));
+    expect(traces).toEqual([
+      expect.objectContaining({
+        outcome: 'retry',
+        skill: 'beginner',
+        model: 'test-model',
+        attempts: [
+          expect.objectContaining({ attempt: 1, passed: false, failures: [expect.objectContaining({ rule: 'guidance-other-move', field: 'guidance', token: 'Qh5' })] }),
+          expect.objectContaining({ attempt: 2, passed: true, failures: [] }),
+        ],
+      }),
+    ]);
   });
 
   it('handles malformed model output', async () => {
@@ -149,9 +193,20 @@ describe('prompt and schema', () => {
     expect(prompt.user).not.toMatch(/sk-/);
   });
 
+  it('gives the model a verified piece list, move facts and the quiet-position signal', () => {
+    const prompt = buildTutorPrompt(buildTutorContext(sampleRequest())).user;
+    expect(prompt).toContain('"yourPieces": "king e1; queen d1; rooks a1, h1; bishops c1 (dark-squared), f1 (light-squared); knights b1, g1; pawns a2, b2, c2, d2, e4, f2, g2, h2"');
+    expect(prompt).toMatch(/"bestMoveFacts": \[\s*"develops the knight from g1 for the first time"/);
+    expect(prompt).toContain('"forcingTactic": false');
+    expect(prompt).toContain('the engine line nets no material');
+    expect(prompt).toMatch(/still undeveloped: knight on b1, knight on g1, bishop on c1, bishop on f1/);
+  });
+
   it('tells intermediate players\' prompts to hide the best move', () => {
     const prompt = buildTutorPrompt(buildTutorContext(sampleRequest({ skill: 'intermediate' })));
-    expect(prompt.user).toMatch(/must NOT appear in "summary", "guidance"/);
+    expect(prompt.user).toMatch(/summary, opponentIdea: must NOT contain the move Nf3/);
+    expect(prompt.user).toMatch(/guidance: point to the idea, the piece or the area of the board without naming Nf3/);
+    expect(prompt.user).not.toMatch(/neutral list/); // candidate lists are an Advanced-only allowance
   });
 
   it('uses a strict JSON schema whose required fields match the narrative', () => {

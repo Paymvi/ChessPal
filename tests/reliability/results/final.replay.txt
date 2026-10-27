@@ -1,0 +1,18 @@
+Replay of "final" attempt-1 outputs: 350
+  passed when recorded:      333 (95.1%)
+  pass current validator:    334 (95.4%)
+  rejected → now accepted:   6
+  accepted → now rejected:   5
+     op-caro/intermediate: guidance calls the bishop on c1 light-squared, but c1 is a dark square
+     op-early-queen-repelled/intermediate: guidance calls the bishop on c1 light-squared, but c1 is a dark square
+     op-najdorf/new: summary calls the bishop on c1 light-squared, but c1 is a dark square
+     sp-sicilian-casual-ply40/intermediate: guidance calls the bishop on e3 light-squared, but e3 is a dark square
+     tac-englund-trap/intermediate: guidance calls the bishop on f8 light-squared, but f8 is a dark square
+
+Now accepted:
+op-catalan/beginner
+op-najdorf/advanced
+op-petrov/intermediate
+op-petrov/new
+op-scandinavian/new
+tac-pawn-fork/beginner

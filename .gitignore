@@ -33,6 +33,10 @@ dist-ssr
 public/engine/
 
 # Test / tooling output
+# (tests/reliability/results/*.json, *.txt and *.md are kept as evidence for TUTOR_RELIABILITY_REPORT.md)
+tests/reliability/*.log
+tests/reliability/*.vitest.out
+tests/reliability/results/*.log
 coverage
 test-results
 .vercel

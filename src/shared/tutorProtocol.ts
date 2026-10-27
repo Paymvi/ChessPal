@@ -58,6 +58,7 @@ export const TUTOR_THEMES = [
   'check',
   'material',
   'hanging-piece',
+  'piece-under-attack',
   'threat',
   'defense',
   'king-safety',

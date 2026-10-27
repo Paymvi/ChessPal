@@ -1,0 +1,40 @@
+=== baseline — live gpt-5-mini, 350 requests ===
+ALL                    n= 350  first-pass  47.4%  retry  29.7%  fallback  22.9%  (retry fixed 104/184; error fallbacks 0)
+-- by corpus category
+opening                n= 224  first-pass  50.4%  retry  22.8%  fallback  26.8%  (retry fixed 51/111; error fallbacks 0)
+endgame                n=  28  first-pass  46.4%  retry  39.3%  fallback  14.3%  (retry fixed 11/15; error fallbacks 0)
+middlegame             n=  64  first-pass  39.1%  retry  42.2%  fallback  18.8%  (retry fixed 27/39; error fallbacks 0)
+tactical               n=  34  first-pass  44.1%  retry  44.1%  fallback  11.8%  (retry fixed 15/19; error fallbacks 0)
+-- by game phase
+opening                n= 258  first-pass  49.6%  retry  25.6%  fallback  24.8%  (retry fixed 66/130; error fallbacks 0)
+endgame                n=  28  first-pass  46.4%  retry  39.3%  fallback  14.3%  (retry fixed 11/15; error fallbacks 0)
+middlegame             n=  64  first-pass  39.1%  retry  42.2%  fallback  18.8%  (retry fixed 27/39; error fallbacks 0)
+-- by tutor level
+advanced               n=  87  first-pass  37.9%  retry  56.3%  fallback   5.7%  (retry fixed 49/54; error fallbacks 0)
+beginner               n=  87  first-pass  41.4%  retry  12.6%  fallback  46.0%  (retry fixed 11/51; error fallbacks 0)
+intermediate           n=  88  first-pass  53.4%  retry  43.2%  fallback   3.4%  (retry fixed 38/41; error fallbacks 0)
+new                    n=  88  first-pass  56.8%  retry   6.8%  fallback  36.4%  (retry fixed 6/38; error fallbacks 0)
+-- opening category by level
+opening/advanced       n=  56  first-pass  42.9%  retry  50.0%  fallback   7.1%  (retry fixed 28/32; error fallbacks 0)
+opening/beginner       n=  56  first-pass  46.4%  retry   5.4%  fallback  48.2%  (retry fixed 3/30; error fallbacks 0)
+opening/intermediate   n=  56  first-pass  62.5%  retry  33.9%  fallback   3.6%  (retry fixed 19/21; error fallbacks 0)
+opening/new            n=  56  first-pass  50.0%  retry   1.8%  fallback  48.2%  (retry fixed 1/28; error fallbacks 0)
+-- rules triggered on attempt 1 (184 rejected attempts; one count per rule per attempt)
+   schema                    119   64.7%
+   best-move-missing          55   29.9%
+   guidance-other-move         9    4.9%
+   san-outside-best-line       6    3.3%
+   san-unverified              4    2.2%
+   piece-square                2    1.1%
+   mate-unsupported            1    0.5%
+   spoiler                     1    0.5%
+-- rules triggered on attempt 2 (80 rejected attempts; one count per rule per attempt)
+   best-move-missing          62   77.5%
+   guidance-other-move        12   15.0%
+   schema                     10   12.5%
+   san-outside-best-line       6    7.5%
+   piece-square                4    5.0%
+   mate-unsupported            2    2.5%
+   san-unverified              2    2.5%
+   spoiler                     1    1.3%
+-- latency per request: median 9641 ms, p90 16044 ms

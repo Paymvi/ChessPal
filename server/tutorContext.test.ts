@@ -90,7 +90,14 @@ describe('tutor context (server-side verification)', () => {
     const ctx = buildTutorContext(sampleRequest());
     for (const san of ['Nf3', 'Nc6', 'Bb5', 'Nc3', 'Qh5', 'e4', 'd4']) expect(ctx.allowedSan.has(san)).toBe(true);
     expect(ctx.allowedSan.has('Nf6')).toBe(true); // appears in a candidate line
-    for (const san of ['Ng5', 'Qxf7', 'Bxf7', 'O-O']) expect(ctx.allowedSan.has(san)).toBe(false);
+    for (const san of ['Ng5', 'Qxf7', 'Bxf7', 'Bg4', 'Nd4']) expect(ctx.allowedSan.has(san)).toBe(false);
+    // Castling is a plan while the right remains, but it is not a legal move right now.
+    expect(ctx.allowedSan.has('O-O')).toBe(true);
+    expect(ctx.playerLegalSan.has('O-O')).toBe(false);
+    // The opponent's ideas (legal for Black if it were Black's move) may be named; the player's legal moves are tracked separately.
+    for (const san of ['Nf6', 'Bc5', 'Qh4']) expect(ctx.allowedSan.has(san)).toBe(true);
+    expect(ctx.playerLegalSan.has('Qh4')).toBe(false);
+    expect(ctx.bestMoveFieldSan.has('Qh5')).toBe(false); // the player's own plans must come from the engine line
     expect(ctx.pieceSquares.has('n@g1')).toBe(true);
     expect(ctx.pieceSquares.has('n@f3')).toBe(true); // after the best move
     expect(ctx.pieceSquares.has('q@f7')).toBe(false);

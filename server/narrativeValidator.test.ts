@@ -32,7 +32,18 @@ describe('fact checker', () => {
   it('rejects malformed output (schema)', () => {
     expect(issuesFor({ summary: 'hi' })[0]).toMatch(/lastMoveExplanation|guidance|bestMoveExplanation|themes/);
     expect(issuesFor('not json')).not.toHaveLength(0);
-    expect(issuesFor(goodNarrative({ themes: ['made-up-theme' as never] }))).not.toHaveLength(0);
+    expect(issuesFor(goodNarrative({ summary: '' }))).not.toHaveLength(0);
+    expect(issuesFor(goodNarrative({ guidance: 'x'.repeat(601) }))).not.toHaveLength(0);
+  });
+
+  it('tidies theme labels instead of rejecting the explanation (labels are not claims)', () => {
+    // Baseline: 129 of 184 first-attempt rejections were only "more than 5 themes".
+    const r = validateNarrative(
+      goodNarrative({ themes: ['development', 'center-control', 'development', 'made-up-theme' as never, 'tempo', 'space', 'initiative', 'piece-activity'] }),
+      ctx(),
+    );
+    expect(r.ok).toBe(true);
+    expect(r.ok && r.narrative.themes).toEqual(['development', 'center-control', 'tempo', 'space', 'initiative']);
   });
 
   it('rejects an invented / illegal move', () => {

@@ -7,8 +7,8 @@
 
 import { Chess, type Move } from 'chess.js';
 import { classifyMove } from '../src/shared/classification.js';
-import { getOutcome, moveToUci, pvToSan, replayUci } from '../src/shared/chessRules.js';
-import { computePositionFacts, pieceSquareKeys, type PositionFacts } from '../src/shared/positionFacts.js';
+import { getOutcome, moveToUci, PIECE_VALUES, pvToSan, replayUci } from '../src/shared/chessRules.js';
+import { computePositionFacts, nullMoveFen, pieceSquareKeys, type LoosePiece, type PositionFacts } from '../src/shared/positionFacts.js';
 import { describeScore, negateScore, type EngineScore } from '../src/shared/score.js';
 import type { EngineLine, TutorFacts, TutorRequest } from '../src/shared/tutorProtocol.js';
 
@@ -50,9 +50,29 @@ export interface TutorContext {
   bestMoveFieldSan: Set<string>;
   /** "n@f3"-style keys for pieces that exist in any position the tutor may discuss. */
   pieceSquares: Set<string>;
+  /** "w:n@f3"-style keys (colour-aware) for the same positions. */
+  coloredPieceSquares: Set<string>;
+  /** Normalised SAN of the player's legal moves right now. */
+  playerLegalSan: Set<string>;
+  /**
+   * "n:g1:f3" and "n:*:f3" keys for every move that is legal in a discussed
+   * position (now, before the player's last move, along the engine lines, or
+   * for the opponent if it were their turn). Used to check moves described in words.
+   */
+  proseMoves: Set<string>;
   /** Mate distances (absolute) present anywhere in the verified data. */
   mateDistances: Set<number>;
   hasMateEvidence: boolean;
+  /** Undefended enemy pieces the engine's best move captures (the only thing called "hanging"). */
+  hangingPieces: LoosePiece[];
+  /** The player's own pieces that are attacked and undefended / attacked by a cheaper piece (static count). */
+  piecesUnderAttack: LoosePiece[];
+  /** Normalised SAN of verified moves that give check (in some discussed position). */
+  checkingSan: Set<string>;
+  /** Normalised SAN of verified moves that deliver mate. */
+  matingSan: Set<string>;
+  /** Material (pawn units) the player nets along the engine's best line, recaptures included. */
+  bestLineMaterialGain: number;
 }
 
 /** Normalises SAN for comparison: drops check/mate marks and annotations, unifies castling. */
@@ -62,6 +82,54 @@ export function normalizeSan(san: string): string {
     .replace(/0-0/g, 'O-O')
     .replace(/[+#!?]+$/g, '')
     .trim();
+}
+
+function materialBalance(chess: Chess, color: 'w' | 'b'): number {
+  let sum = 0;
+  for (const row of chess.board()) for (const cell of row) if (cell) sum += (cell.color === color ? 1 : -1) * PIECE_VALUES[cell.type];
+  return sum;
+}
+
+/**
+ * Material (pawn units) `color` nets along the engine line `pv`, never measured
+ * mid-exchange. Two quiet points are measured (a quiet ply is not a capture or
+ * promotion and is not followed by one):
+ *   - near-term: the first quiet point from ply 4 on — what the move itself wins
+ *     ("Nxe5 wins a pawn" is false in the Petrov: 3...d6 4.Nf3 Nxe4);
+ *   - settled:   the last quiet point within 16 plies — what the line wins
+ *     ("…and you finish by winning material with Nxh8").
+ * The larger of the two is returned: a claim is supported if either holds.
+ */
+export const MATERIAL_HORIZON_PLIES = 16;
+
+export function materialGainAlongLine(fen: string, pv: readonly string[], color: 'w' | 'b'): number {
+  const chess = new Chess(fen);
+  const start = materialBalance(chess, color);
+  const moves: Move[] = [];
+  const balances: number[] = [];
+  for (const uci of pv.slice(0, MATERIAL_HORIZON_PLIES + 1)) {
+    try {
+      moves.push(chess.move({ from: uci.slice(0, 2), to: uci.slice(2, 4), promotion: uci[4] }));
+    } catch {
+      break;
+    }
+    balances.push(materialBalance(chess, color));
+  }
+  if (moves.length === 0) return 0;
+  const noisy = (m: Move | undefined) => Boolean(m && (m.captured || m.promotion));
+  const quiet = (i: number) => !noisy(moves[i]) && !noisy(moves[i + 1]);
+  const last = Math.min(moves.length, MATERIAL_HORIZON_PLIES) - 1;
+  let near: number | null = null;
+  for (let i = Math.min(3, last); i <= last && near === null; i++) if (quiet(i)) near = balances[i] - start;
+  let settled: number | null = null;
+  for (let i = last; i >= 1 && settled === null; i--) if (quiet(i)) settled = balances[i] - start;
+  const fallback = balances[last] - start;
+  return Math.max(near ?? fallback, settled ?? fallback);
+}
+
+/** "Ncb5" → "Nb5", "R1e2" → "Re2" (pawn captures and castling unchanged). */
+export function stripDisambiguation(san: string): string {
+  return san.replace(/^([KQRBN])[a-h]?[1-8]?(x?[a-h][1-8])/, '$1$2');
 }
 
 function sortedLines(lines: EngineLine[]): EngineLine[] {
@@ -80,15 +148,37 @@ function toCandidates(fen: string, lines: EngineLine[]): CandidateLine[] {
   });
 }
 
-function addPositionsAlongLine(keys: Set<string>, fen: string, pv: string[], plies: number): void {
+/** FENs of the positions reached along a line (excluding the start). */
+function positionsAlongLine(fen: string, pv: string[], plies: number): string[] {
   const chess = new Chess(fen);
+  const out: string[] = [];
   for (const uci of pv.slice(0, plies)) {
     try {
       chess.move({ from: uci.slice(0, 2), to: uci.slice(2, 4), promotion: uci[4] });
     } catch {
-      return;
+      break;
     }
-    for (const key of pieceSquareKeys(chess.fen())) keys.add(key);
+    out.push(chess.fen());
+  }
+  return out;
+}
+
+function coloredKeys(fen: string): string[] {
+  const out: string[] = [];
+  for (const row of new Chess(fen).board()) for (const cell of row) if (cell) out.push(`${cell.color}:${cell.type}@${cell.square}`);
+  return out;
+}
+
+function addProseMoves(keys: Set<string>, fen: string): void {
+  let chess: Chess;
+  try {
+    chess = new Chess(fen);
+  } catch {
+    return;
+  }
+  for (const m of chess.moves({ verbose: true })) {
+    keys.add(`${m.piece}:${m.from}:${m.to}`);
+    keys.add(`${m.piece}:*:${m.to}`);
   }
 }
 
@@ -176,19 +266,89 @@ export function buildTutorContext(request: TutorRequest): TutorContext {
     previous.alternatives.forEach((c) => c.lineSan.forEach(add));
   }
 
+  // The opponent's ideas: moves that would be legal for them right now if it
+  // were their turn ("a6 stops Nb5", "h3 prevents ...Bg4"). Legal is all this
+  // establishes — threat claims are checked separately.
+  const opponentView = nullMoveFen(fen);
+  const opponentIdeas = opponentView ? new Chess(opponentView).moves().map(normalizeSan) : [];
+  opponentIdeas.forEach(add);
+  // What the opponent could actually reply to the player's last move ("b3 stops ...Nc4").
+  if (previous) new Chess(previous.move.after).moves().forEach(add);
+  // Which verified moves give check / mate (SAN marks are recomputed by chess.js, never trusted from prose).
+  const checkingSan = new Set<string>();
+  const matingSan = new Set<string>();
+  const markSources = [
+    ...chess.moves(),
+    ...candidates.flatMap((c) => c.lineSan),
+    ...history.map((m) => m.san),
+    ...(opponentView ? new Chess(opponentView).moves() : []),
+    ...(previous ? [...new Chess(previous.fenBefore).moves(), ...previous.alternatives.flatMap((c) => c.lineSan), ...new Chess(previous.move.after).moves()] : []),
+  ];
+  for (const san of markSources) {
+    if (/[+#]$/.test(san)) checkingSan.add(normalizeSan(san));
+    if (san.endsWith('#')) matingSan.add(normalizeSan(san));
+  }
+  // Prose often omits SAN disambiguation ("Nb5" when two knights can go there).
+  for (const san of [...allowedSan]) allowedSan.add(stripDisambiguation(san));
+  // Castling is a plan while the right to castle remains, even if it is not legal this move.
+  const castlingPlans: string[] = [];
+  for (const color of ['w', 'b'] as const) {
+    if (position.castlingRights[color].kingside) castlingPlans.push('O-O');
+    if (position.castlingRights[color].queenside) castlingPlans.push('O-O-O');
+  }
+  castlingPlans.forEach(add);
+
   const bestMoveFieldSan = new Set<string>();
   best.lineSan.forEach((s) => bestMoveFieldSan.add(normalizeSan(s)));
   candidates.forEach((c) => bestMoveFieldSan.add(normalizeSan(c.san)));
   position.opponentThreats.forEach((t) => bestMoveFieldSan.add(normalizeSan(t.san)));
   recentHistorySan.forEach((s) => bestMoveFieldSan.add(normalizeSan(s)));
+  // Explaining what a move prevents means naming the opponent's idea. The
+  // player's OWN future moves must still come from the engine line.
+  opponentIdeas.forEach((s) => bestMoveFieldSan.add(s));
+  const playerRights = position.castlingRights[request.playerColor];
+  if (playerRights.kingside) bestMoveFieldSan.add('O-O');
+  if (playerRights.queenside) bestMoveFieldSan.add('O-O-O');
+  for (const san of [...bestMoveFieldSan]) bestMoveFieldSan.add(stripDisambiguation(san));
 
-  const pieceSquares = pieceSquareKeys(fen);
-  for (const c of candidates) addPositionsAlongLine(pieceSquares, fen, request.analysis.lines.find((l) => l.pv[0] === c.uci)?.pv ?? [], 4);
-  if (previous) {
-    for (const key of pieceSquareKeys(previous.fenBefore)) pieceSquares.add(key);
-    addPositionsAlongLine(pieceSquares, previous.fenBefore, request.lastMove!.before.lines[0]?.pv ?? [], 3);
+  // Material the player actually nets along the engine's best line (after the
+  // opponent's reply, so a recapture is counted).
+  const bestLineMaterialGain = materialGainAlongLine(fen, request.analysis.lines.find((l) => l.pv[0] === best.uci)?.pv ?? [best.uci], request.playerColor);
+
+  // "Hanging" means the material can actually be won: an undefended enemy
+  // piece that the engine's best move captures and that the line does not win
+  // back. A piece that is merely attacked is "under attack", not hanging.
+  const bestCapture = position.captures.find((c) => c.san === best.san);
+  const hangingPieces = position.loosePieces.filter(
+    (p) => p.color !== request.playerColor && p.defenders === 0 && bestCapture?.square === p.square && bestLineMaterialGain >= PIECE_VALUES[p.piece],
+  );
+  const piecesUnderAttack = position.loosePieces.filter((p) => p.color === request.playerColor);
+
+  // Every position the tutor may legitimately talk about.
+  const discussed = new Set<string>([fen]);
+  for (const c of candidates) {
+    for (const f of positionsAlongLine(fen, request.analysis.lines.find((l) => l.pv[0] === c.uci)?.pv ?? [], 4)) discussed.add(f);
   }
-  for (const m of history.slice(-4)) for (const key of pieceSquareKeys(m.before)) pieceSquares.add(key);
+  if (previous) {
+    discussed.add(previous.fenBefore);
+    for (const f of positionsAlongLine(previous.fenBefore, request.lastMove!.before.lines[0]?.pv ?? [], 3)) discussed.add(f);
+  }
+  for (const m of history.slice(-4)) discussed.add(m.before);
+
+  const pieceSquares = new Set<string>();
+  const coloredPieceSquares = new Set<string>();
+  const proseMoves = new Set<string>();
+  for (const f of discussed) {
+    for (const key of pieceSquareKeys(f)) pieceSquares.add(key);
+    for (const key of coloredKeys(f)) coloredPieceSquares.add(key);
+    addProseMoves(proseMoves, f);
+  }
+  if (opponentView) addProseMoves(proseMoves, opponentView);
+  for (const m of history) {
+    proseMoves.add(`${m.piece}:${m.from}:${m.to}`);
+    proseMoves.add(`${m.piece}:*:${m.to}`);
+  }
+  const playerLegalSan = new Set(chess.moves().map(normalizeSan));
 
   const mateDistances = new Set<number>();
   const scores = [...candidates.map((c) => c.score), ...(previous?.alternatives.map((c) => c.score) ?? [])];
@@ -211,7 +371,15 @@ export function buildTutorContext(request: TutorRequest): TutorContext {
     allowedSan,
     bestMoveFieldSan,
     pieceSquares,
+    coloredPieceSquares,
+    playerLegalSan,
+    proseMoves,
     mateDistances,
     hasMateEvidence,
+    hangingPieces,
+    piecesUnderAttack,
+    checkingSan,
+    matingSan,
+    bestLineMaterialGain,
   };
 }

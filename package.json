@@ -36,6 +36,9 @@
     "test": "vitest run",
     "test:watch": "vitest",
     "test:browser": "node scripts/browser-smoke.mjs",
+    "reliability:corpus": "vitest run --config vitest.reliability.config.ts buildCorpus",
+    "reliability:live": "vitest run --config vitest.reliability.config.ts liveTutor",
+    "reliability:replay": "vitest run --config vitest.reliability.config.ts replay",
     "check": "npm run typecheck && npm run lint && npm test && npm run build"
   },
   "dependencies": {

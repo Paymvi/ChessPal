@@ -52,7 +52,9 @@ function middleware(getService: () => TutorService): Connect.NextHandleFunction 
 export function tutorApiPlugin(env: Record<string, string>): Plugin {
   let service: TutorService | null = null;
   const getService = () =>
-    (service ??= createTutorServiceFromEnv({ OPENAI_API_KEY: env.OPENAI_API_KEY, OPENAI_MODEL: env.OPENAI_MODEL }));
+    // Local dev/preview server: print readable fact-check diagnostics to the terminal
+    // (Vercel production uses api/tutor.ts, which logs rule ids only).
+    (service ??= createTutorServiceFromEnv({ OPENAI_API_KEY: env.OPENAI_API_KEY, OPENAI_MODEL: env.OPENAI_MODEL }, undefined, { verboseDiagnostics: true }));
   return {
     name: 'chesspal-tutor-api',
     configureServer(server) {

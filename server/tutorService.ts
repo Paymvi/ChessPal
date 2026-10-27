@@ -7,10 +7,36 @@
 import { createHash } from 'node:crypto';
 import { tutorRequestSchema, type TutorErrorBody, type TutorResponse } from '../src/shared/tutorProtocol.js';
 import { buildFallbackNarrative } from './fallbackNarrative.js';
-import { validateNarrative } from './narrativeValidator.js';
+import { validateNarrative, type ValidationFailure } from './narrativeValidator.js';
 import { NarratorError, createOpenAINarrator, type Narrator } from './openaiNarrator.js';
 import { buildTutorContext, TutorInputError, type TutorContext } from './tutorContext.js';
-import { buildTutorPrompt } from './tutorPrompt.js';
+import { buildTutorPrompt, type RetryFeedback } from './tutorPrompt.js';
+
+/** Shown when the AI's explanation was rejected: honest about the fallback, not alarming. */
+export const FACT_CHECK_NOTICE =
+  "ChessPal couldn't verify every claim in the AI tutor's explanation, so this one was written directly from Stockfish's analysis. The best move and evaluation are unaffected.";
+
+const NARRATIVE_FIELDS = ['summary', 'lastMoveExplanation', 'opponentIdea', 'guidance', 'bestMoveExplanation', 'caveat'] as const;
+
+/** Development diagnostics for one rejected attempt. */
+export function formatRejection(ctx: TutorContext, attempt: number, failures: ValidationFailure[], output: unknown): string {
+  const lines = [
+    'Tutor validation failed',
+    '',
+    `Position: ${ctx.fen}`,
+    `Moves:    ${ctx.recentHistorySan.join(' ') || '(start)'}  (best: ${ctx.facts.bestMove.san})`,
+    `Skill:    ${ctx.request.skill}`,
+    `Attempt:  ${attempt}`,
+    '',
+    'Failures:',
+    ...failures.map((f) => `- [${f.rule}] ${f.message}`),
+  ];
+  const fields = new Set(failures.map((f) => f.field));
+  const out = output && typeof output === 'object' ? (output as Record<string, unknown>) : {};
+  const quoted = NARRATIVE_FIELDS.filter((f) => fields.has(f) && typeof out[f] === 'string');
+  if (quoted.length) lines.push('', 'Rejected text:', ...quoted.map((f) => `  ${f}: ${String(out[f]).slice(0, 400)}`));
+  return lines.join('\n');
+}
 
 export interface ServiceResult {
   status: number;
@@ -23,9 +49,37 @@ export interface Logger {
   error(message: string, meta?: Record<string, unknown>): void;
 }
 
+/** One language-model attempt, as seen by the fact checker. */
+export interface AttemptTrace {
+  attempt: number;
+  passed: boolean;
+  failures: ValidationFailure[];
+  /** Coarse narrator error code when the request itself failed. */
+  errorCode?: string;
+  /** The model's parsed JSON (never contains credentials). */
+  output?: unknown;
+}
+
+/** Per-request record of how the explanation was produced (diagnostics / reliability harness). */
+export interface TutorTrace {
+  fen: string;
+  skill: string;
+  model: string | null;
+  outcome: 'first-pass' | 'retry' | 'fallback' | 'engine-only' | 'cached';
+  attempts: AttemptTrace[];
+}
+
 export interface TutorServiceOptions {
   narrator: Narrator | null;
+  /** Receives a trace for every answered request. Never includes secrets. */
+  onTrace?: (trace: TutorTrace) => void;
   maxAttempts?: number;
+  /**
+   * Development only: log a readable report of every fact-check rejection
+   * (position, level, failed rules and the offending text). Production logs
+   * only rule ids. Never includes credentials or raw OpenAI errors.
+   */
+  verboseDiagnostics?: boolean;
   rateLimit?: { requests: number; windowMs: number };
   cacheSize?: number;
   logger?: Logger;
@@ -97,7 +151,7 @@ export function createTutorService(options: TutorServiceOptions): TutorService {
   const cacheSize = options.cacheSize ?? 200;
   const cache = new Map<string, TutorResponse>();
 
-  async function narrate(ctx: TutorContext): Promise<{ response: TutorResponse; cacheable: boolean }> {
+  async function narrate(ctx: TutorContext, attempts: AttemptTrace[]): Promise<{ response: TutorResponse; cacheable: boolean }> {
     if (!narrator) {
       return {
         response: {
@@ -110,19 +164,22 @@ export function createTutorService(options: TutorServiceOptions): TutorService {
       };
     }
 
-    let issues: string[] = [];
+    let retry: RetryFeedback | null = null;
     let failure: NarratorError | null = null;
     for (let attempt = 1; attempt <= maxAttempts; attempt++) {
       try {
-        const raw = await narrator.generate(buildTutorPrompt(ctx, issues));
+        const raw = await narrator.generate(buildTutorPrompt(ctx, retry));
         const result = validateNarrative(raw, ctx);
+        attempts.push({ attempt, passed: result.ok, failures: result.ok ? [] : result.failures, output: raw });
         if (result.ok) {
           return { response: { source: 'ai', notice: null, facts: ctx.facts, narrative: result.narrative }, cacheable: true };
         }
-        issues = result.issues;
-        logger.warn('AI explanation rejected by fact checker', { attempt, issues });
+        retry = { failures: result.failures, previous: raw };
+        if (options.verboseDiagnostics) logger.warn(formatRejection(ctx, attempt, result.failures, raw));
+        else logger.warn('AI explanation rejected by fact checker', { attempt, rules: [...new Set(result.failures.map((f) => f.rule))] });
       } catch (err) {
         failure = err instanceof NarratorError ? err : new NarratorError('unavailable', 'Unexpected narrator failure');
+        attempts.push({ attempt, passed: false, failures: [], errorCode: failure.code });
         logger.warn('AI explanation request failed', { attempt, code: failure.code, detail: failure.message });
         // Retrying cannot fix bad credentials, a bad model name or an exhausted quota.
         if (['auth', 'model', 'rate-limited'].includes(failure.code)) break;
@@ -134,7 +191,7 @@ export function createTutorService(options: TutorServiceOptions): TutorService {
         ? 'The AI tutor is busy right now, so this explanation comes directly from the engine analysis.'
         : failure
           ? 'The AI tutor is unavailable right now, so this explanation comes directly from the engine analysis.'
-          : "The AI tutor's explanation did not pass ChessPal's fact check, so this one comes directly from the engine analysis.";
+          : FACT_CHECK_NOTICE;
     return { response: { source: 'engine', notice, facts: ctx.facts, narrative: buildFallbackNarrative(ctx) }, cacheable: false };
   }
 
@@ -160,11 +217,20 @@ export function createTutorService(options: TutorServiceOptions): TutorService {
         throw err;
       }
 
+      const trace = (outcome: TutorTrace['outcome'], attempts: AttemptTrace[]) =>
+        options.onTrace?.({ fen: ctx.fen, skill: ctx.request.skill, model: narrator?.model ?? null, outcome, attempts });
+
       const key = cacheKey(ctx);
       const hit = cache.get(key);
-      if (hit) return { status: 200, body: hit };
+      if (hit) {
+        trace('cached', []);
+        return { status: 200, body: hit };
+      }
 
-      const { response, cacheable } = await narrate(ctx);
+      const attempts: AttemptTrace[] = [];
+      const { response, cacheable } = await narrate(ctx, attempts);
+      const last = attempts[attempts.length - 1];
+      trace(!narrator ? 'engine-only' : response.source === 'engine' ? 'fallback' : last?.attempt === 1 ? 'first-pass' : 'retry', attempts);
       if (cacheable) {
         cache.set(key, response);
         while (cache.size > cacheSize) {
@@ -179,9 +245,13 @@ export function createTutorService(options: TutorServiceOptions): TutorService {
 }
 
 /** Builds the service from environment variables (names only; values are never logged). */
-export function createTutorServiceFromEnv(env: Record<string, string | undefined>, logger: Logger = consoleLogger): TutorService {
+export function createTutorServiceFromEnv(
+  env: Record<string, string | undefined>,
+  logger: Logger = consoleLogger,
+  options: { verboseDiagnostics?: boolean } = {},
+): TutorService {
   const apiKey = env.OPENAI_API_KEY?.trim();
   if (!apiKey) logger.warn('OPENAI_API_KEY is not set — the tutor will use engine-only explanations');
   const narrator = apiKey ? createOpenAINarrator({ apiKey, model: env.OPENAI_MODEL }) : null;
-  return createTutorService({ narrator, logger });
+  return createTutorService({ narrator, logger, verboseDiagnostics: options.verboseDiagnostics });
 }

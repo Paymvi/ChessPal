@@ -7,6 +7,7 @@ import { CLASSIFICATION_LABELS } from '../src/shared/classification.js';
 import { PIECE_NAMES } from '../src/shared/chessRules.js';
 import { SKILL_POLICIES } from '../src/shared/tutorLevels.js';
 import type { TutorNarrative, TutorTheme } from '../src/shared/tutorProtocol.js';
+import { describeMove } from '../src/shared/moveFacts.js';
 import type { TutorContext } from './tutorContext.js';
 
 function describeBestMove(ctx: TutorContext): { piece: string; capture: string | null; check: boolean; mate: boolean; castle: boolean; promotion: string | null } {
@@ -77,6 +78,20 @@ export function buildFallbackNarrative(ctx: TutorContext): TutorNarrative {
     traits.push(`it promotes a pawn to a ${best.promotion}`);
     themes.add('promotion');
   }
+  const quiet = describeMove(ctx.fen, facts.bestMove.uci);
+  if (quiet && traits.length === 0) {
+    if (quiet.developsMinorPiece) {
+      traits.push(`it develops your ${PIECE_NAMES[quiet.piece]}`);
+      themes.add('development');
+    }
+    if (quiet.occupiesCenter && quiet.piece === 'p') {
+      traits.push('it puts a pawn in the centre');
+      themes.add('center-control');
+    }
+    const lines = quiet.opensLinesFor.filter((p) => p.piece !== 'r');
+    if (quiet.piece === 'p' && lines.length > 0) traits.push(`it opens lines for your ${lines.map((p) => `${PIECE_NAMES[p.piece]} on ${p.square}`).join(' and ')}`);
+    if (quiet.newlyAttacks.length > 0) traits.push(`it attacks the ${quiet.newlyAttacks.map((p) => `${PIECE_NAMES[p.piece]} on ${p.square}`).join(' and ')}`);
+  }
 
   let guidance: string;
   if (policy.revealBestMove) {
@@ -92,10 +107,15 @@ export function buildFallbackNarrative(ctx: TutorContext): TutorNarrative {
   const line = ctx.candidates[0].lineSan.slice(0, 5).join(' ');
   let bestMoveExplanation = `Stockfish's top move is ${facts.bestMove.san}`;
   bestMoveExplanation += traits.length > 0 ? ` — ${traits.join(', ')}.` : '. The reason is mainly positional rather than an immediate tactic.';
+  if (traits.length > 0 && !best.capture && !best.check && !best.mate && facts.threats.length === 0) {
+    bestMoveExplanation += ' There is no immediate tactic; it is a quiet, positional choice.';
+  }
   if (line) bestMoveExplanation += ` Expected continuation: ${line}.`;
 
   if (position.phase === 'opening' && !best.capture && !best.check) themes.add('development');
-  if (position.loosePieces.length > 0) themes.add('hanging-piece');
+  // "Hanging" only when the engine's best move actually wins the undefended piece.
+  if (ctx.hangingPieces.length > 0) themes.add('hanging-piece');
+  if (ctx.piecesUnderAttack.length > 0) themes.add('piece-under-attack');
 
   return {
     summary,

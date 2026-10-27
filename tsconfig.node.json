@@ -23,6 +23,7 @@
   },
   "include": [
     "vite.config.ts",
+    "vitest.reliability.config.ts",
     "api",
     "server",
     "tests",

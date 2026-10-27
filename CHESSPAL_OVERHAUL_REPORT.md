@@ -51,6 +51,7 @@
 40. Future Improvements
 41. Important Lessons / Root Causes
 42. Final Publishability Assessment
+- Addendum (27 October 2026): Tutor Reliability Pass
 
 ---
 
@@ -1502,3 +1503,40 @@ High-traffic or commercial use without shared rate limiting and a licensing revi
 | Vercel deployment | **Medium-high** | Config follows Vercel conventions; compile simulated; not deployed |
 | Mobile | **Medium-high** | Emulation + screenshots; no physical devices |
 | Security | **High** for the documented threat model | Validation, same-origin, safe logging, audit clean |
+
+---
+
+## Addendum (27 October 2026): Tutor Reliability Pass
+
+*Added after the overhaul above. Nothing above this line was changed. The full technical record is in [TUTOR_RELIABILITY_REPORT.md](TUTOR_RELIABILITY_REPORT.md).*
+
+**Problem.** In real use the fact checker (§13) rejected AI explanations so often that the deterministic fallback had become the normal experience, especially in quiet opening positions.
+
+**Measured, not assumed.** A 119-position corpus (56 openings, 17 tactical, 32 middlegame, 14 endgame positions, all analysed by real Stockfish exactly as the browser does) was run live through the real tutor service with `gpt-5-mini`: 350 requests per run, all four tutor levels.
+
+| (live, 350 requests each) | Before | After |
+|---|---|---|
+| First-attempt pass | 47.4% | 94.3% |
+| Fallback | 22.9% | 0.0% |
+| Opening fallback | 26.8% | 0.0% |
+| Opening fallback at New / Beginner | 48.2% / 48.2% | 0.0% / 0.0% |
+
+**Root causes.** 249 of 264 baseline rejections (94%) were validator false positives:
+
+- Bare pawn moves (`e5`, `d4`, `c3`…) were invisible to the SAN extractor, so "the explanation must name the best move" could never pass when the best move was a pawn push.
+- The model returned more than five theme labels, a limit its JSON schema never stated.
+- Notation was read without meaning: "your Bf1" (a piece), "a6 stops Nb5" (the opponent's idea) and "there is no forced mate" (a denial) were all treated as claims.
+- The Advanced style asked for candidate moves that the spoiler rule then forbade.
+
+**What changed.** The architecture is unchanged; the language model is still never a chess authority.
+
+- **Validator:** notation is classified before it is checked; pawn moves, castling in words and moves described in words are now recognised.
+- **New checks:** false check marks, "wins a pawn" claims against the material the engine line actually nets, material-edge claims, bishop square colours and piece colours.
+- **Prompt:** the model gets a verified piece list, a deterministic description of what each candidate move does, development facts, a quiet-position signal and explicit notation rules.
+- **Retry:** specific feedback, plus the model's previous answer to edit.
+- **Themes:** "hanging piece" now means only material the engine line actually wins; merely attacked pieces are labelled "piece under attack".
+- **Diagnostics:** in development, readable fact-check reports; in production, logs contain rule ids only.
+
+**Tests.** 197 → 277 Vitest tests, including a 62-test regression and adversarial suite. Typecheck, lint, build and the browser smoke test (with and without AI) pass.
+
+**Updated assessment for §42.** The tutor's factual consistency stays **high** for moves, evaluations and grades. It is now also **measured** for prose: fallback is exceptional, and genuinely wrong claims are still rejected in live runs. The remaining risk is semantic prose errors the checker cannot parse; see TUTOR_RELIABILITY_REPORT.md §18–20.

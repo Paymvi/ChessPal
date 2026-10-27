@@ -1,0 +1,13 @@
+Replay of "release" attempt-1 outputs: 350
+  passed when recorded:      330 (94.3%)
+  pass current validator:    336 (96.0%)
+  rejected → now accepted:   6
+  accepted → now rejected:   0
+
+Now accepted:
+op-petrov/advanced
+op-petrov/intermediate
+op-scandinavian-nc3/intermediate
+sp-kid-casual-ply40/intermediate
+sp-ruy-advanced-ply138/new
+tac-blackburne-mate/advanced

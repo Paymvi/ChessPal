@@ -1,0 +1,23 @@
+Taxonomy for "release" — 20 rejected attempts
+  attempts with a genuine error (TP):        10
+  attempts rejected only for strictness:     3
+  attempts that were entirely false positives: 7
+  failure instances: TP 12 · STRICT 3 · FP 7
+
+Categories:
+  TP        4  wrong bishop colour
+  TP        3  wrong material claim
+  TP        2  impossible move
+  STRICT    1  unverifiable hypothetical
+  FP        1  "net" used as an adjective
+  FP        1  temporary gain stated as temporary
+  STRICT    1  player's own plan not in engine line
+  FP        1  hypothetical read as location
+  TP        1  wrong notation
+  FP        1  possessive + verified engine move
+  TP        1  unreachable placement
+  FP        1  adjectival "winning"
+  STRICT    1  unverifiable hypothetical refutation
+  TP        1  wrong colour
+  FP        1  conditional question
+  FP        1  generic option phrasing

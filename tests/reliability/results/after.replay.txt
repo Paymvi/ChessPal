@@ -1,0 +1,30 @@
+Replay of "after" attempt-1 outputs: 350
+  passed when recorded:      339 (96.9%)
+  pass current validator:    324 (92.6%)
+  rejected → now accepted:   4
+  accepted → now rejected:   19
+     op-catalan/advanced: guidance says the move "win the pawn", but along the engine's line you net no material; bestMoveExplanation says the move "winning material", but along the engine's line you net no material
+     op-catalan/beginner: guidance says the move "win the undefended pawn", but along the engine's line you net no material; bestMoveExplanation says the move "wins the pawn", but along the engine's line you net no material
+     op-catalan/intermediate: bestMoveExplanation says the move "wins a pawn", but along the engine's line you net no material
+     op-catalan/new: guidance says the move "wins a pawn", but along the engine's line you net no material
+     op-petrov/beginner: guidance says the move "win material", but along the engine's line you net no material; bestMoveExplanation says the move "win a pawn", but along the engine's line you net no material
+     op-petrov/intermediate: bestMoveExplanation says the move "winning a central pawn", but along the engine's line you net no material
+     op-petrov/new: guidance says the move "wins the undefended pawn", but along the engine's line you net no material
+     op-philidor/beginner: guidance says the move "wins back material", but along the engine's line you net no material; bestMoveExplanation says the move "wins material", but along the engine's line you net no material
+     op-qg-c4/intermediate: guidance calls the bishop on f8 light-squared, but f8 is a dark square
+     op-qgd/intermediate: bestMoveExplanation says the move "wins back the pawn", but along the engine's line you net no material
+     op-qgd/new: guidance says the move "wins a central pawn", but along the engine's line you net no material; bestMoveExplanation says the move "wins a pawn", but along the engine's line you net no material
+     op-scandinavian/advanced: bestMoveExplanation says the move "wins a central pawn", but along the engine's line you net no material
+     op-scandinavian/beginner: guidance says the move "win a central pawn", but along the engine's line you net no material; bestMoveExplanation says the move "wins the pawn", but along the engine's line you net no material
+     op-scandinavian/intermediate: bestMoveExplanation says the move "wins a central pawn", but along the engine's line you net no material
+     op-scandinavian/new: guidance says the move "wins a central pawn", but along the engine's line you net no material; bestMoveExplanation says the move "wins material", but along the engine's line you net no material
+     sp-caro-casual-ply54/beginner: guidance says the move "winning the queen", but along the engine's line you net no material
+     sp-qgd-advanced-ply54/intermediate: bestMoveExplanation says the move "winning material", but along the engine's line you net no material
+     sp-sicilian-casual-ply124/intermediate: bestMoveExplanation says the move "wins decisive material", but along the engine's line you net only 1 material
+     sp-sicilian-casual-ply40/intermediate: guidance calls the bishop on e3 light-squared, but e3 is a dark square
+
+Now accepted:
+op-giuoco-pianissimo/beginner
+op-najdorf/intermediate
+op-pirc/intermediate
+tac-greek-gift/advanced

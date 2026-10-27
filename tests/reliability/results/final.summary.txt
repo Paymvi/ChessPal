@@ -1,0 +1,32 @@
+=== final — live gpt-5-mini, 350 requests ===
+ALL                    n= 350  first-pass  95.1%  retry   4.3%  fallback   0.6%  (retry fixed 15/17; error fallbacks 0)
+-- by corpus category
+opening                n= 224  first-pass  93.8%  retry   5.4%  fallback   0.9%  (retry fixed 12/14; error fallbacks 0)
+endgame                n=  28  first-pass  96.4%  retry   3.6%  fallback   0.0%  (retry fixed 1/1; error fallbacks 0)
+middlegame             n=  64  first-pass 100.0%  retry   0.0%  fallback   0.0%  (retry fixed 0/0; error fallbacks 0)
+tactical               n=  34  first-pass  94.1%  retry   5.9%  fallback   0.0%  (retry fixed 2/2; error fallbacks 0)
+-- by game phase
+opening                n= 258  first-pass  93.8%  retry   5.4%  fallback   0.8%  (retry fixed 14/16; error fallbacks 0)
+endgame                n=  28  first-pass  96.4%  retry   3.6%  fallback   0.0%  (retry fixed 1/1; error fallbacks 0)
+middlegame             n=  64  first-pass 100.0%  retry   0.0%  fallback   0.0%  (retry fixed 0/0; error fallbacks 0)
+-- by tutor level
+advanced               n=  87  first-pass  93.1%  retry   5.7%  fallback   1.1%  (retry fixed 5/6; error fallbacks 0)
+beginner               n=  87  first-pass  96.6%  retry   2.3%  fallback   1.1%  (retry fixed 2/3; error fallbacks 0)
+intermediate           n=  88  first-pass  94.3%  retry   5.7%  fallback   0.0%  (retry fixed 5/5; error fallbacks 0)
+new                    n=  88  first-pass  96.6%  retry   3.4%  fallback   0.0%  (retry fixed 3/3; error fallbacks 0)
+-- opening category by level
+opening/advanced       n=  56  first-pass  91.1%  retry   7.1%  fallback   1.8%  (retry fixed 4/5; error fallbacks 0)
+opening/beginner       n=  56  first-pass  96.4%  retry   1.8%  fallback   1.8%  (retry fixed 1/2; error fallbacks 0)
+opening/intermediate   n=  56  first-pass  92.9%  retry   7.1%  fallback   0.0%  (retry fixed 4/4; error fallbacks 0)
+opening/new            n=  56  first-pass  94.6%  retry   5.4%  fallback   0.0%  (retry fixed 3/3; error fallbacks 0)
+-- rules triggered on attempt 1 (17 rejected attempts; one count per rule per attempt)
+   material-gain               9   52.9%
+   san-unverified              3   17.6%
+   spoiler                     2   11.8%
+   prose-move                  1    5.9%
+   piece-square                1    5.9%
+   mate-unsupported            1    5.9%
+-- rules triggered on attempt 2 (2 rejected attempts; one count per rule per attempt)
+   material-gain               1   50.0%
+   san-unverified              1   50.0%
+-- latency per request: median 6248 ms, p90 10954 ms

@@ -1,0 +1,28 @@
+=== release — live gpt-5-mini, 350 requests ===
+ALL                    n= 350  first-pass  94.3%  retry   5.7%  fallback   0.0%  (retry fixed 20/20; error fallbacks 0)
+-- by corpus category
+opening                n= 224  first-pass  95.5%  retry   4.5%  fallback   0.0%  (retry fixed 10/10; error fallbacks 0)
+endgame                n=  28  first-pass  92.9%  retry   7.1%  fallback   0.0%  (retry fixed 2/2; error fallbacks 0)
+middlegame             n=  64  first-pass  90.6%  retry   9.4%  fallback   0.0%  (retry fixed 6/6; error fallbacks 0)
+tactical               n=  34  first-pass  94.1%  retry   5.9%  fallback   0.0%  (retry fixed 2/2; error fallbacks 0)
+-- by game phase
+opening                n= 258  first-pass  95.3%  retry   4.7%  fallback   0.0%  (retry fixed 12/12; error fallbacks 0)
+endgame                n=  28  first-pass  92.9%  retry   7.1%  fallback   0.0%  (retry fixed 2/2; error fallbacks 0)
+middlegame             n=  64  first-pass  90.6%  retry   9.4%  fallback   0.0%  (retry fixed 6/6; error fallbacks 0)
+-- by tutor level
+advanced               n=  87  first-pass  93.1%  retry   6.9%  fallback   0.0%  (retry fixed 6/6; error fallbacks 0)
+beginner               n=  87  first-pass  95.4%  retry   4.6%  fallback   0.0%  (retry fixed 4/4; error fallbacks 0)
+intermediate           n=  88  first-pass  92.0%  retry   8.0%  fallback   0.0%  (retry fixed 7/7; error fallbacks 0)
+new                    n=  88  first-pass  96.6%  retry   3.4%  fallback   0.0%  (retry fixed 3/3; error fallbacks 0)
+-- opening category by level
+opening/advanced       n=  56  first-pass  96.4%  retry   3.6%  fallback   0.0%  (retry fixed 2/2; error fallbacks 0)
+opening/beginner       n=  56  first-pass  98.2%  retry   1.8%  fallback   0.0%  (retry fixed 1/1; error fallbacks 0)
+opening/intermediate   n=  56  first-pass  91.1%  retry   8.9%  fallback   0.0%  (retry fixed 5/5; error fallbacks 0)
+opening/new            n=  56  first-pass  96.4%  retry   3.6%  fallback   0.0%  (retry fixed 2/2; error fallbacks 0)
+-- rules triggered on attempt 1 (20 rejected attempts; one count per rule per attempt)
+   piece-square                8   40.0%
+   material-gain               7   35.0%
+   san-outside-best-line       3   15.0%
+   san-unverified              2   10.0%
+-- rules triggered on attempt 2 (0 rejected attempts; one count per rule per attempt)
+-- latency per request: median 5810 ms, p90 8587 ms

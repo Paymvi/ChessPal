@@ -1,0 +1,15 @@
+Taxonomy for "final" — 19 rejected attempts
+  attempts with a genuine error (TP):        10
+  attempts rejected only for strictness:     2
+  attempts that were entirely false positives: 7
+  failure instances: TP 10 · STRICT 2 · FP 7
+
+Categories:
+  FP        5  temporary gain stated as temporary
+  TP        4  wrong material claim
+  TP        3  impossible move
+  STRICT    2  player's own unreachable plan
+  TP        2  spoiler
+  FP        1  slash list read as piece name
+  FP        1  negation too far back
+  TP        1  unsupported mate claim

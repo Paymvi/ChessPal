@@ -1,0 +1,180 @@
+Replay of "baseline" attempt-1 outputs: 350
+  passed when recorded:      166 (47.4%)
+  pass current validator:    315 (90.0%)
+  rejected → now accepted:   161
+  accepted → now rejected:   12
+     op-catalan/beginner: guidance says the move "win material", but along the engine's line you net no material; guidance says the move "wins a pawn", but along the engine's line you net no material; bestMoveExplanation says the move "winning material", but along the engine's line you net no material
+     op-catalan/intermediate: guidance says the move "grabbing material", but along the engine's line you net no material
+     op-catalan/new: guidance says the move "wins a pawn", but along the engine's line you net no material
+     op-giuoco-pianissimo/intermediate: guidance calls the bishop on c5 light-squared, but c5 is a dark square
+     op-petrov/beginner: guidance says the move "wins a central pawn", but along the engine's line you net no material
+     op-petrov/intermediate: bestMoveExplanation says the move "wins a central pawn", but along the engine's line you net no material
+     op-petrov/new: guidance says the move "wins a pawn", but along the engine's line you net no material; bestMoveExplanation says the move "win the pawn", but along the engine's line you net no material
+     op-philidor/new: bestMoveExplanation says the move "wins the central pawn", but along the engine's line you net no material
+     op-scotch/intermediate: summary refers to a White bishop on b4, but there is none
+     sp-caro-casual-ply110/advanced: guidance says the move "win pawns", but along the engine's line you net no material
+     sp-caro-casual-ply54/beginner: bestMoveExplanation says the move "win material", but along the engine's line you net no material
+     sp-ruy-advanced-ply54/new: guidance describes "bishop from f3 to h4", which is not a legal move in any position under discussion; bestMoveExplanation describes "bishop from f3 to h4", which is not a legal move in any position under discussion
+
+Now accepted:
+op-after-c4/advanced
+op-after-c4/beginner
+op-after-c4/new
+op-after-e4/advanced
+op-after-e4/beginner
+op-after-e4/intermediate
+op-after-e4/new
+op-after-nf3/beginner
+op-after-nf3/new
+op-alekhine/advanced
+op-alekhine/beginner
+op-alekhine/intermediate
+op-alekhine/new
+op-alekhine-modern/advanced
+op-alekhine-modern/beginner
+op-alekhine-modern/intermediate
+op-alekhine-modern/new
+op-caro/advanced
+op-caro/beginner
+op-caro/new
+op-caro-classical/advanced
+op-caro-classical/beginner
+op-caro-classical/new
+op-catalan/advanced
+op-colle/beginner
+op-colle/new
+op-d4-nf6/advanced
+op-d4-nf6/beginner
+op-d4-nf6/new
+op-dutch/beginner
+op-dutch/new
+op-e4-e5/advanced
+op-e4-e5-nf3/advanced
+op-e4-e5-nf3/intermediate
+op-edge-pawn-moves/advanced
+op-edge-pawn-moves/beginner
+op-edge-pawn-moves/intermediate
+op-edge-pawn-moves/new
+op-four-knights/beginner
+op-four-knights/new
+op-french/beginner
+op-french/new
+op-french-advance/intermediate
+op-french-winawer/beginner
+op-french-winawer/intermediate
+op-french-winawer/new
+op-giuoco-pianissimo/advanced
+op-hanging-knight-g5/advanced
+op-italian-bc5/beginner
+op-italian-bc5/new
+op-italian-castle-ready/beginner
+op-italian-castle-ready/intermediate
+op-italian-castle-ready/new
+op-kid/beginner
+op-kid/new
+op-kid-castle-ready/advanced
+op-kid-classical/beginner
+op-kid-classical/intermediate
+op-kid-classical/new
+op-kings-gambit/advanced
+op-knight-wandering/intermediate
+op-london-bf4/advanced
+op-london-bf4/beginner
+op-london-bf4/new
+op-philidor/advanced
+op-philidor/intermediate
+op-qg-c4/advanced
+op-qg-c4/beginner
+op-qg-c4/new
+op-qga/advanced
+op-qga/beginner
+op-qga/intermediate
+op-qga/new
+op-qgd/advanced
+op-qgd/beginner
+op-ruy-closed/advanced
+op-ruy-closed/beginner
+op-ruy-closed/new
+op-ruy-closed-castled/beginner
+op-ruy-closed-castled/new
+op-ruy-morphy/advanced
+op-ruy-morphy/intermediate
+op-scandinavian/beginner
+op-scandinavian-nc3/advanced
+op-sicilian/advanced
+op-sicilian/intermediate
+op-sicilian-nc6/beginner
+op-sicilian-nc6/new
+op-sicilian-open/advanced
+op-sicilian-open/beginner
+op-sicilian-open/intermediate
+op-sicilian-open/new
+op-slav/advanced
+op-two-knights/beginner
+op-two-knights/intermediate
+op-two-knights/new
+op-vienna-f4/beginner
+op-vienna-f4/intermediate
+op-vienna-f4/new
+sp-caro-casual-ply110/beginner
+sp-caro-casual-ply26/advanced
+sp-caro-casual-ply54/advanced
+sp-caro-casual-ply68/intermediate
+sp-caro-casual-ply82/advanced
+sp-caro-casual-ply82/beginner
+sp-french-advanced-ply26/intermediate
+sp-italian-casual-ply40/intermediate
+sp-italian-casual-ply40/new
+sp-italian-casual-ply54/advanced
+sp-kid-casual-ply110/advanced
+sp-kid-casual-ply110/beginner
+sp-kid-casual-ply26/beginner
+sp-kid-casual-ply40/intermediate
+sp-kid-casual-ply40/new
+sp-kid-casual-ply82/advanced
+sp-kid-casual-ply82/beginner
+sp-london-advanced-ply40/advanced
+sp-london-advanced-ply40/beginner
+sp-london-advanced-ply54/intermediate
+sp-london-advanced-ply68/advanced
+sp-london-advanced-ply68/beginner
+sp-qgd-advanced-ply26/intermediate
+sp-qgd-advanced-ply40/advanced
+sp-qgd-advanced-ply54/intermediate
+sp-qgd-advanced-ply54/new
+sp-ruy-advanced-ply110/intermediate
+sp-ruy-advanced-ply110/new
+sp-ruy-advanced-ply124/advanced
+sp-ruy-advanced-ply138/intermediate
+sp-ruy-advanced-ply138/new
+sp-ruy-advanced-ply26/intermediate
+sp-ruy-advanced-ply40/beginner
+sp-ruy-advanced-ply68/advanced
+sp-ruy-advanced-ply96/beginner
+sp-sicilian-casual-ply124/new
+sp-sicilian-casual-ply26/advanced
+sp-sicilian-casual-ply26/beginner
+sp-sicilian-casual-ply40/intermediate
+sp-sicilian-casual-ply40/new
+sp-sicilian-casual-ply54/advanced
+sp-sicilian-casual-ply68/intermediate
+sp-sicilian-casual-ply82/advanced
+sp-sicilian-casual-ply96/intermediate
+tac-bb4-pin/intermediate
+tac-bg4-pin/beginner
+tac-blackburne-mate/advanced
+tac-blackburne-mate/beginner
+tac-discovered-attack/advanced
+tac-discovered-attack/beginner
+tac-fried-liver/advanced
+tac-fried-liver/beginner
+tac-greek-gift/beginner
+tac-in-check/beginner
+tac-knight-fork-c7/intermediate
+tac-knight-fork-c7/new
+tac-legal-trap/intermediate
+tac-pawn-fork/beginner
+tac-qg5-double-attack/intermediate
+tac-queen-attacked/intermediate
+tac-recapture-knight/intermediate
+tac-scholar-defend/beginner

@@ -1,0 +1,23 @@
+Taxonomy for "baseline" — 264 rejected attempts
+  attempts with a genuine error (TP):        10
+  attempts rejected only for strictness:     5
+  attempts that were entirely false positives: 249
+  failure instances: TP 10 · STRICT 6 · FP 281
+
+Categories:
+  FP      138  pawn-push best move invisible to SAN extractor
+  FP      129  schema: more than 5 themes
+  FP        5  opponent idea in prophylaxis
+  TP        4  phantom piece
+  STRICT    3  player's own plan not in engine line
+  FP        2  SAN token used as a piece name
+  FP        2  hypothetical placement read as location
+  TP        2  impossible move
+  TP        2  impossible opponent move
+  FP        2  Advanced instruction conflict
+  FP        2  mate wording (negation)
+  STRICT    2  unverifiable hypothetical refutation
+  FP        1  mate wording (historical)
+  TP        1  wrong chess claim
+  TP        1  false engine-line claim
+  STRICT    1  unsupported tactical idea
