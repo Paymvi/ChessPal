@@ -238,6 +238,26 @@ button:disabled {
   background: radial-gradient(circle, rgba(239, 68, 68, 0.75) 0%, rgba(239, 68, 68, 0.15) 70%), #fecaca;
 }
 
+/* Square the tutor's text points at (hover/focus/tap on a coordinate).
+   An inset gold ring + soft wash drawn above the square's own highlights
+   (selected / capture / check rings stay visible around it) and below the piece. */
+.square-referenced::before {
+  content: "";
+  position: absolute;
+  inset: 4px;
+  border: 3px solid #facc15;
+  border-radius: 4px;
+  background: rgba(250, 204, 21, 0.3);
+  box-shadow: 0 0 0 1.5px rgba(15, 23, 42, 0.6), inset 0 0 0 1px rgba(15, 23, 42, 0.45);
+  pointer-events: none;
+}
+
+.chess-square > .piece-white,
+.chess-square > .piece-black {
+  position: relative;
+  z-index: 1;
+}
+
 /* White / Black Piece */
 .piece-white {
   color: white;
@@ -420,9 +440,11 @@ button:disabled {
 .hint-content {
   min-width: 0;
   overflow-wrap: anywhere;
+  font-size: .9375rem; /* explanation prose: 15px (was 16px) */
 }
 
 .hint-title {
+  font-size: 1rem;
   font-weight: bold;
   margin-top: .75rem;
   margin-bottom: .25rem;
@@ -453,6 +475,28 @@ button:disabled {
   border-radius: 6px;
   padding: .5rem .75rem;
   font-size: .9rem;
+}
+
+/* Board coordinates inside tutor prose: hover/focus/tap highlights the square. */
+.square-ref {
+  cursor: pointer;
+  border-radius: 3px;
+  text-decoration: underline dotted rgba(6, 95, 70, 0.55);
+  text-decoration-thickness: 1px;
+  text-underline-offset: 3px;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.square-ref:hover,
+.square-ref-active {
+  background: rgba(250, 204, 21, 0.4);
+  box-shadow: 0 0 0 2px rgba(250, 204, 21, 0.4);
+  text-decoration-color: currentColor;
+}
+
+.square-ref:focus-visible {
+  outline-width: 2px;
+  outline-offset: 2px;
 }
 
 .tutor-source {
@@ -489,6 +533,7 @@ button:disabled {
 
 .reveal-btn {
   margin-top: .5rem;
+  font-size: 1rem;
   background: white;
   color: #065f46;
   border: 1px solid #10b981;

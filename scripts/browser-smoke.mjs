@@ -134,6 +134,42 @@ async function main() {
       await shot(page, 'desktop-hint');
     });
 
+    await step('hovering a coordinate in the tutor text highlights that board square', async () => {
+      const refs = page.locator('[data-testid="tutor-result"] [data-square-ref]');
+      const n = await refs.count();
+      if (n === 0) throw new Error('no interactive coordinates in the tutor text');
+      const movesBefore = await moveCount(page);
+      const seen = new Set();
+      for (let i = 0; i < n && seen.size < 2; i++) {
+        const ref = refs.nth(i);
+        const square = await ref.getAttribute('data-square-ref');
+        if (seen.has(square)) continue;
+        seen.add(square);
+        await ref.hover();
+        const lit = await page.locator('.square-referenced').evaluateAll((els) => els.map((e) => e.getAttribute('data-square')));
+        if (lit.length !== 1 || lit[0] !== square) throw new Error(`hovering ${square} lit ${JSON.stringify(lit)}`);
+        const overlay = await sq(page, square).evaluate((el) => getComputedStyle(el, '::before').borderTopColor);
+        if (!/250, 204, 21/.test(overlay)) throw new Error(`no visible overlay on ${square} (${overlay})`);
+        if (seen.size === 1) await shot(page, 'desktop-coordinate-hover');
+      }
+      await page.mouse.move(5, 5);
+      if (await page.locator('.square-referenced').count()) throw new Error('highlight not cleared after mouse leave');
+      if ((await moveCount(page)) !== movesBefore) throw new Error('hover changed the game');
+      console.log(`      ${n} coordinates; checked ${[...seen].join(', ')}`);
+    });
+
+    await step('tutor prose is 1px smaller; headings and buttons unchanged', async () => {
+      const px = (selector) => page.locator(selector).first().evaluate((el) => getComputedStyle(el).fontSize);
+      const sizes = {
+        prose: await px('[data-testid="tutor-result"] .hint-content > p:not(.hint-title):not(.hint-sub):not(.tutor-notice)'),
+        title: await px('[data-testid="tutor-result"] .hint-title'),
+        sub: await px('[data-testid="tutor-result"] .hint-sub'),
+        hintButton: await px('.btn-blue, .btn-disabled'),
+      };
+      const expected = { prose: '15px', title: '16px', sub: '13.6px', hintButton: '16px' };
+      if (JSON.stringify(sizes) !== JSON.stringify(expected)) throw new Error(JSON.stringify(sizes));
+    });
+
     await step('changing opponent strength and tutor level works', async () => {
       await page.selectOption('#engine-select', 'maximum');
       await page.selectOption('#skill-select', 'advanced');
@@ -214,6 +250,20 @@ async function main() {
       await sq(phone, 'f3').tap();
       await phone.waitForFunction(() => [...document.querySelectorAll('.move-list .move-text')].filter((e) => e.textContent.trim()).length >= 2, null, { timeout: 20_000 });
       await shot(phone, 'mobile-after-move');
+    });
+
+    await step('mobile: tapping a tutor coordinate highlights its square; tapping elsewhere clears', async () => {
+      await phone.getByText('Your move.').waitFor({ timeout: 20_000 });
+      await phone.getByRole('button', { name: 'Get Hint' }).tap();
+      const ref = phone.locator('[data-testid="tutor-result"] [data-square-ref]').first();
+      await ref.waitFor({ timeout: 45_000 });
+      const square = await ref.getAttribute('data-square-ref');
+      await ref.tap();
+      await phone.locator(`.square-referenced[data-square="${square}"]`).waitFor({ timeout: 2_000 });
+      await shot(phone, 'mobile-coordinate-tap');
+      await phone.locator('.header-title').tap();
+      await phone.waitForTimeout(100);
+      if (await phone.locator('.square-referenced').count()) throw new Error('highlight not dismissed');
     });
 
     await step('mobile (320px): still no horizontal scrolling', async () => {

@@ -16,6 +16,8 @@ interface ChessBoardProps {
   targets: Map<Square, boolean>;
   lastMove: { from: Square; to: Square } | null;
   checkSquare: Square | null;
+  /** Square the tutor's text is pointing at (hover/focus/tap on a coordinate). Purely visual. */
+  referencedSquare?: Square | null;
   interactive: boolean;
   onSquareClick: (square: Square) => void;
   pendingPromotion: { from: Square; to: Square } | null;
@@ -37,6 +39,7 @@ export function ChessBoard({
   targets,
   lastMove,
   checkSquare,
+  referencedSquare = null,
   interactive,
   onSquareClick,
   pendingPromotion,
@@ -96,6 +99,7 @@ export function ChessBoard({
                   isTarget && !isCapture ? 'square-highlight' : '',
                   isCapture ? 'square-capture' : '',
                   checkSquare === square ? 'square-check' : '',
+                  referencedSquare === square ? 'square-referenced' : '',
                 ]
                   .filter(Boolean)
                   .join(' ');

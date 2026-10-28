@@ -7,6 +7,7 @@ import { SKILL_POLICIES, type SkillLevel } from '../shared/tutorLevels';
 import type { TutorResponse } from '../shared/tutorProtocol';
 import type { EngineStatus, HintState } from '../game/useGameController';
 import type { Color } from '../shared/score';
+import { SquareText } from './SquareText';
 
 interface AITutorProps {
   hint: HintState;
@@ -34,7 +35,7 @@ function TutorResult({ data, skill }: { data: TutorResponse; skill: SkillLevel }
         <div className="hint-content">
           {data.notice && (
             <p className="tutor-notice" role="note">
-              {data.notice}
+              <SquareText text={data.notice} />
             </p>
           )}
 
@@ -45,35 +46,47 @@ function TutorResult({ data, skill }: { data: TutorResponse; skill: SkillLevel }
                 {formatScore(facts.evaluation)}
               </strong>
             )}{' '}
-            {narrative.summary}
+            <SquareText text={narrative.summary} />
           </p>
 
           {facts.lastMove && (
             <>
               <p className="hint-title">
-                Your last move: {facts.lastMove.san}{' '}
+                Your last move: <SquareText text={facts.lastMove.san} />{' '}
                 <span className={`classification classification-${facts.lastMove.classification}`}>
                   {CLASSIFICATION_LABELS[facts.lastMove.classification]}
                 </span>
               </p>
-              {narrative.lastMoveExplanation && <p>{narrative.lastMoveExplanation}</p>}
+              {narrative.lastMoveExplanation && (
+                <p>
+                  <SquareText text={narrative.lastMoveExplanation} />
+                </p>
+              )}
             </>
           )}
 
           {narrative.opponentIdea && (
             <>
               <p className="hint-title">Opponent&rsquo;s idea</p>
-              <p>{narrative.opponentIdea}</p>
+              <p>
+                <SquareText text={narrative.opponentIdea} />
+              </p>
             </>
           )}
 
           <p className="hint-title">{policy.revealBestMove ? 'Hint' : 'What to look for'}</p>
-          <p>{narrative.guidance}</p>
+          <p>
+            <SquareText text={narrative.guidance} />
+          </p>
 
           {showBest ? (
             <>
-              <p className="hint-title">Best move: {facts.bestMove.san}</p>
-              <p>{narrative.bestMoveExplanation}</p>
+              <p className="hint-title">
+                Best move: <SquareText text={facts.bestMove.san} />
+              </p>
+              <p>
+                <SquareText text={narrative.bestMoveExplanation} />
+              </p>
             </>
           ) : (
             <button type="button" className="reveal-btn" onClick={() => setRevealed(true)}>
@@ -87,7 +100,9 @@ function TutorResult({ data, skill }: { data: TutorResponse; skill: SkillLevel }
               <ol className="candidate-lines">
                 {facts.candidates.map((c) => (
                   <li key={c.move.uci}>
-                    <strong>{formatScore(c.score)}</strong> <span className="mono">{c.line.join(' ')}</span>
+                    <strong>{formatScore(c.score)}</strong> <span className="mono">
+                      <SquareText text={c.line.join(' ')} />
+                    </span>
                   </li>
                 ))}
               </ol>
@@ -99,7 +114,11 @@ function TutorResult({ data, skill }: { data: TutorResponse; skill: SkillLevel }
               Themes: {narrative.themes.map((t) => t.replace(/-/g, ' ')).join(' · ')}
             </p>
           )}
-          {narrative.caveat && <p className="hint-sub">{narrative.caveat}</p>}
+          {narrative.caveat && (
+            <p className="hint-sub">
+              <SquareText text={narrative.caveat} />
+            </p>
+          )}
 
           <p className="hint-sub tutor-source">
             Analysis: Stockfish, depth {facts.depth}.{' '}

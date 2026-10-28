@@ -1,10 +1,11 @@
 // @vitest-environment jsdom
 import { afterEach, describe, expect, it } from 'vitest';
-import { cleanup, render, screen, waitFor, within } from '@testing-library/react';
+import { act, cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import App from './App';
-import { FakeEngine, fakeServices } from '../tests/fakeServices';
+import { FakeEngine, fakeServices, realEngineOnlyTutor } from '../tests/fakeServices';
 import type { GameServices } from './game/useGameController';
+import type { TutorClient } from './tutor/tutorClient';
 
 afterEach(() => {
   cleanup();
@@ -124,5 +125,100 @@ describe('App', () => {
     expect(screen.getByRole('button', { name: 'Game over' })).toBeDisabled();
     await user.click(screen.getByRole('button', { name: 'Play again' }));
     expect(await screen.findByText('No moves yet. Make your first move!')).toBeInTheDocument();
+  });
+
+  describe('tutor coordinates highlight board squares', () => {
+    const SUMMARY = 'Play d4 to challenge the center. Your knight on f3 supports the e5 square.';
+
+    /** The real engine-only tutor pipeline, with a fixed summary so the coordinates are known. */
+    function setup() {
+      const real = realEngineOnlyTutor();
+      const tutor: TutorClient & { calls: number } = {
+        calls: 0,
+        async requestExplanation(request) {
+          tutor.calls++;
+          const res = await real.requestExplanation(request);
+          return { ...res, narrative: { ...res.narrative, summary: SUMMARY } };
+        },
+      };
+      const engine = new FakeEngine();
+      const { services, analyzer } = fakeServices({ engine, tutor });
+      render(<App createServices={() => services} />);
+      return { tutor, engine, analyzer };
+    }
+
+    const ref = (sq: string) => within(screen.getByTestId('tutor-result')).getAllByRole('button', { name: `Highlight square ${sq}` })[0];
+    const referenced = () => [...document.querySelectorAll('.square-referenced')].map((el) => el.getAttribute('data-square'));
+
+    async function openHint() {
+      const user = userEvent.setup();
+      await screen.findByText('Your move.');
+      await user.click(screen.getByRole('button', { name: 'Get Hint' }));
+      const result = await screen.findByTestId('tutor-result');
+      expect(result).toHaveTextContent(SUMMARY);
+      return user;
+    }
+
+    it('hovering d4 highlights the (empty) d4 square; moving to f3 switches; leaving clears', async () => {
+      setup();
+      const user = await openHint();
+      expect(referenced()).toEqual([]);
+      await user.hover(ref('d4'));
+      expect(referenced()).toEqual(['d4']);
+      expect(square('d4')).toHaveAccessibleName(/^d4, empty/);
+      await user.unhover(ref('d4'));
+      await user.hover(ref('f3'));
+      expect(referenced()).toEqual(['f3']);
+      await user.unhover(ref('f3'));
+      expect(referenced()).toEqual([]);
+    });
+
+    it('keyboard focus on a coordinate highlights its square', async () => {
+      setup();
+      await openHint();
+      act(() => ref('e5').focus());
+      expect(referenced()).toEqual(['e5']);
+      act(() => ref('e5').blur());
+      expect(referenced()).toEqual([]);
+    });
+
+    it('tapping highlights; tapping the board dismisses without affecting the tap', async () => {
+      setup();
+      await openHint();
+      fireEvent.click(ref('d4'));
+      expect(referenced()).toEqual(['d4']);
+      fireEvent.pointerDown(square('e2'), { pointerType: 'touch' });
+      expect(referenced()).toEqual([]);
+    });
+
+    it('is purely visual: no moves, selection, engine or tutor calls', async () => {
+      const { tutor, engine, analyzer } = setup();
+      const user = await openHint();
+      const before = { tutor: tutor.calls, analyses: analyzer.calls.length, searches: engine.searches.length, newGames: engine.newGames };
+      await user.hover(ref('d4'));
+      await user.click(ref('d4'));
+      await user.hover(ref('f3'));
+      await user.unhover(ref('f3'));
+      expect({ tutor: tutor.calls, analyses: analyzer.calls.length, searches: engine.searches.length, newGames: engine.newGames }).toEqual(before);
+      expect(screen.getByText('No moves yet. Make your first move!')).toBeInTheDocument();
+      expect(document.querySelector('.square-selected')).toBeNull();
+      expect(screen.getByText('Your move.')).toBeInTheDocument();
+      expect(square('d2')).toHaveAccessibleName('d2, White pawn');
+      expect(square('d4')).toHaveAccessibleName('d4, empty');
+    });
+
+    it('coexists with selection and legal-move highlights', async () => {
+      setup();
+      const user = await openHint();
+      await user.click(square('d2'));
+      expect(square('d4')).toHaveClass('square-highlight');
+      fireEvent.pointerEnter(ref('d4'), { pointerType: 'mouse' });
+      expect(square('d4')).toHaveClass('square-highlight', 'square-referenced');
+      expect(square('d2')).toHaveClass('square-selected');
+      fireEvent.pointerLeave(ref('d4'), { pointerType: 'mouse' });
+      expect(square('d4')).not.toHaveClass('square-referenced');
+      expect(square('d4')).toHaveClass('square-highlight');
+      expect(square('d2')).toHaveClass('square-selected');
+    });
   });
 });

@@ -11,6 +11,7 @@ import { StockfishEngine } from './engine/stockfishEngine';
 import { useGameController, type GameServices } from './game/useGameController';
 import { resolveSide, useSettings } from './lib/settings';
 import { speechSupported } from './lib/speech';
+import { SquareHighlightContext, useSquareHighlight } from './lib/squareHighlight';
 import { useMoveAnnouncer } from './lib/useMoveAnnouncer';
 import { createTutorClient } from './tutor/tutorClient';
 import type { Square } from 'chess.js';
@@ -43,6 +44,7 @@ function App({ createServices = createDefaultServices }: AppProps) {
 
   const liveText = useMoveAnnouncer(state, snap.outcome, settings.audio);
   const [canSpeak] = useState(speechSupported);
+  const squareHighlight = useSquareHighlight(snap.positionKey);
 
   const startNewGame = useCallback(() => game.newGame(resolveSide(settings.side)), [game, settings.side]);
 
@@ -71,6 +73,7 @@ function App({ createServices = createDefaultServices }: AppProps) {
             targets={game.targets}
             lastMove={game.lastMove}
             checkSquare={checkSquare}
+            referencedSquare={squareHighlight.square}
             interactive={game.isPlayerTurn}
             onSquareClick={game.onSquareClick}
             pendingPromotion={game.pendingPromotion}
@@ -98,18 +101,20 @@ function App({ createServices = createDefaultServices }: AppProps) {
         </div>
 
         <div className="side-column">
-          <AITutor
-            hint={game.hint}
-            skill={settings.skill}
-            canRequestHint={game.canRequestHint}
-            onRequestHint={game.requestHint}
-            engineStatus={game.engineStatus}
-            isPlayerTurn={game.isPlayerTurn}
-            gameOver={snap.outcome !== null}
-            plies={snap.ply}
-            turn={snap.turn}
-            playerColor={game.playerColor}
-          />
+          <SquareHighlightContext value={squareHighlight}>
+            <AITutor
+              hint={game.hint}
+              skill={settings.skill}
+              canRequestHint={game.canRequestHint}
+              onRequestHint={game.requestHint}
+              engineStatus={game.engineStatus}
+              isPlayerTurn={game.isPlayerTurn}
+              gameOver={snap.outcome !== null}
+              plies={snap.ply}
+              turn={snap.turn}
+              playerColor={game.playerColor}
+            />
+          </SquareHighlightContext>
 
           <GameSettings settings={settings} onChange={updateSetting} />
 
