@@ -313,7 +313,7 @@ src/
   components/           React components
 tests/                  real-engine tests, fixtures, test doubles
 scripts/                Stockfish copy script, browser smoke test
-docs/history/           original project documents (historical)
+docs/2025/           original project documents (historical)
 ```
 
 ---

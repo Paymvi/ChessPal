@@ -490,7 +490,7 @@ Severity scale: **Critical** (app broken / wrong for most users), **High** (majo
 #### Finding F-58: Stale documentation
 **Severity:** Medium · **Files:** `README.md`, `PROGRESS.md`, `TESTING.md`, `DESIGN.md`
 **What I found:** Two-terminal run instructions, a Render URL, "Node 20", GPT SAN conversion presented as a feature, a broken image path in DESIGN.md, and tests recorded in a Google Doc.
-**Resolution:** README rewritten. The old docs were moved to `docs/history/` with "Historical document" banners; the DESIGN.md image path was fixed.
+**Resolution:** README rewritten. The old docs were moved to `docs/2025/` with "Historical document" banners; the DESIGN.md image path was fixed.
 
 #### Finding F-59: No automated tests
 **Severity:** High · **Resolution:** 197 Vitest tests + a browser smoke test (§27–29).
@@ -1119,7 +1119,7 @@ No state is left loading forever: every engine stage has a timeout, the fetch ha
 | `/healthz` route | Replaced by `/api/health` |
 | Debug `console.log`s, empty effect, commented audio-tutor code | Noise |
 
-**Moved (not deleted):** `DESIGN.md`, `PROGRESS.md`, `TESTING.md`, `architecture.jpg` and both PDFs → `docs/history/`.
+**Moved (not deleted):** `DESIGN.md`, `PROGRESS.md`, `TESTING.md`, `architecture.jpg` and both PDFs → `docs/2025/`.
 
 ---
 
@@ -1163,7 +1163,7 @@ scripts/copy-stockfish.mjs   Copies engine build + license to public/engine
 scripts/browser-smoke.mjs    Real-browser end-to-end smoke test
 tests/setup.ts, tests/nodeStockfish.ts, tests/fakeServices.ts, tests/fixtures/positions.ts
 tests/engine-positions.test.ts and 13 other *.test.ts(x) files (§28)
-vercel.json, .env.example, public/favicon.svg, docs/history/README.md
+vercel.json, .env.example, public/favicon.svg, docs/2025/README.md
 CHESSPAL_OVERHAUL_REPORT.md (this file)
 ```
 
@@ -1185,12 +1185,12 @@ index.html          Title, description, favicon, font preconnect, noscript
 tsconfig*.json      Three zones (app / node+server+tests); no allowImportingTsExtensions
 eslint.config.js    Zones for browser, server/tests, scripts
 vite.config.ts      Dev API plugin, envPrefix, Vitest config; React Compiler removed
-docs/history/{DESIGN,PROGRESS,TESTING}.md  Historical banners; image path fixed
+docs/2025/{DESIGN,PROGRESS,TESTING}.md  Historical banners; image path fixed
 ```
 
 ### Moved
 
-`DESIGN.md`, `PROGRESS.md`, `TESTING.md`, `ChessPal.pdf`, `Showcase Demo Script - ChessPal.pdf`, `architecture.jpg` → `docs/history/`. `client/index.html`, `client/src/*` → root `index.html`, `src/*` (then rewritten as above).
+`DESIGN.md`, `PROGRESS.md`, `TESTING.md`, `ChessPal.pdf`, `Showcase Demo Script - ChessPal.pdf`, `architecture.jpg` → `docs/2025/`. `client/index.html`, `client/src/*` → root `index.html`, `src/*` (then rewritten as above).
 
 ### Deleted
 
@@ -1391,11 +1391,11 @@ No client-side variables are used. Only names prefixed `CHESSPAL_PUBLIC_` could 
 | File | Action | Why |
 |---|---|---|
 | `README.md` | **Rewritten from scratch** | It described the old two-terminal, Node-20, Render setup |
-| `docs/history/DESIGN.md` | Moved + historical banner + image path fixed | Worth keeping as project history; describes the old system |
-| `docs/history/PROGRESS.md` | Moved + historical banner | Describes the old GPT-SAN architecture |
-| `docs/history/TESTING.md` | Moved + historical banner | Old manual testing; current testing is in README §Testing and this report |
-| `docs/history/README.md` | Created | Index of historical material |
-| `docs/history/*.pdf`, `architecture.jpg` | Moved | Presentation artefacts |
+| `docs/2025/DESIGN.md` | Moved + historical banner + image path fixed | Worth keeping as project history; describes the old system |
+| `docs/2025/PROGRESS.md` | Moved + historical banner | Describes the old GPT-SAN architecture |
+| `docs/2025/TESTING.md` | Moved + historical banner | Old manual testing; current testing is in README §Testing and this report |
+| `docs/2025/README.md` | Created | Index of historical material |
+| `docs/2025/*.pdf`, `architecture.jpg` | Moved | Presentation artefacts |
 | `notes.txt` | Deleted | Scratch notes |
 | `.env.example` | Created | Documents variable names with placeholders |
 | `CHESSPAL_OVERHAUL_REPORT.md` | Created | This record |

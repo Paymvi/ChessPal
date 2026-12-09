@@ -40,3 +40,7 @@ tests/reliability/results/*.log
 coverage
 test-results
 .vercel
+
+# Local-only material; only the 2025 project documents are published
+/docs/*
+!/docs/2025/
