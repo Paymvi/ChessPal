@@ -1,26 +1,91 @@
 # ChessPal
 
-**Play chess against Stockfish with a tutor that explains *why*.**
+**Play chess against a world-class engine, with a built-in tutor that explains every move in plain English.**
 
-ChessPal is a web app where you play a full game against the Stockfish chess engine and can ask for coaching at any point. Stockfish works out what is actually true about the position. A language model then turns that verified analysis into an explanation pitched at your level, from "you just learned how the knight moves" to club player.
+![React 19](https://img.shields.io/badge/React-19-149ECA?logo=react&logoColor=white)
+![TypeScript](https://img.shields.io/badge/TypeScript-5.9-3178C6?logo=typescript&logoColor=white)
+![Stockfish 19](https://img.shields.io/badge/Stockfish-19%20WebAssembly-654FF0?logo=webassembly&logoColor=white)
+![OpenAI](https://img.shields.io/badge/OpenAI-Structured%20Outputs-412991?logo=openai&logoColor=white)
+![Tests](https://img.shields.io/badge/tests-340%20passing-2E7D32?logo=vitest&logoColor=white)
+![Vercel](https://img.shields.io/badge/deploy-Vercel-000000?logo=vercel&logoColor=white)
 
-It runs entirely in the browser (Stockfish is compiled to WebAssembly), works on desktop and mobile, and needs only one small serverless function for the AI explanations.
-
----
-
-## Why ChessPal Exists
-
-Most chess tools give you numbers and moves: *"+0.8, best is Nf3."* That's useful if you already understand chess. If you're learning, it tells you **what** without **why**.
-
-Asking a chatbot instead isn't a fix. General-purpose language models are poor at calculating chess positions and confidently invent tactics, moves and even pieces that aren't on the board.
-
-ChessPal combines the two in a strict division of labour:
-
-> **Stockfish calculates. The language model teaches.**
+![ChessPal: the tutor explains the position, grades your last move and recommends the next one](.github/readme/tutor-explanation.png)
 
 ---
 
-## Features
+## What is ChessPal?
+
+ChessPal is a website where you play chess and get coaching **during** the game, not after it.
+
+Most chess learning happens away from the board (lessons, videos, puzzles) or once the game is over (post-game analysis). ChessPal helps at the moment you're actually deciding what to play. Press **Get Hint** at any point and the tutor tells you:
+
+- **What's going on** in the position, in plain language
+- **How good your last move was** (Best, Excellent, Good, Inaccuracy, Mistake or Blunder)
+- **What to think about next**, and the best move with the reason behind it
+
+It works in any modern web browser, on a computer or a phone, with nothing to install and no account.
+
+## How it works, in plain English
+
+ChessPal splits the job between three parts, each doing what it's good at:
+
+| | Part | What it does | Why |
+|---|---|---|---|
+| 1 | **Stockfish**, a chess engine | Calculates the best moves and who is winning | It is far stronger than any human, but it only speaks in numbers and notation |
+| 2 | **An AI language model** | Turns Stockfish's verified analysis into a friendly explanation at your level | It explains well, but on its own it is bad at calculating chess and can make things up |
+| 3 | **A fact checker** | Checks every move, piece and claim in the explanation against the engine's analysis before you see it | So the tutor never shows you advice that contradicts the engine |
+
+> **Stockfish calculates. The AI explains. Code checks.**
+
+If an explanation fails the check, the AI gets one chance to fix it. If it fails again, ChessPal shows a simpler explanation written directly from the engine's data, so you always get correct information.
+
+---
+
+## Screenshots
+
+| Full app: tutor, game setup and move history | On a phone |
+|---|---|
+| ![The full ChessPal page with the tutor panel, game setup options and move history](.github/readme/full-app.png) | ![ChessPal on a 375 px phone screen](.github/readme/mobile.png) |
+
+Choose **your level** (New to chess, Beginner, Intermediate or Advanced) and the tutor changes how much it gives away and how it explains. Choose **the opponent's strength** from six levels, from a beginner-friendly Stockfish that makes frequent mistakes up to full strength.
+
+---
+
+## Project Highlights
+
+- **Runs entirely in the browser.** The Stockfish chess engine is compiled to WebAssembly and runs in a background Web Worker, so the board never freezes and the game works on Windows, Mac, Linux, iPhone and Android with no server-side engine.
+- **AI that is checked, not trusted.** The language model never decides a move, a grade or an evaluation. The server rebuilds the game itself, computes the facts with code, and a fact checker validates every explanation before it reaches the player.
+- **Measured reliability.** In a live evaluation of 350 tutor requests across 119 positions, first-try acceptance went from **47.4% to 94.3%** and fallbacks dropped from **22.9% to 0%** after fixing the fact checker's root causes. Full methodology: [TUTOR_RELIABILITY_REPORT.md](TUTOR_RELIABILITY_REPORT.md).
+- **340 automated tests** across chess rules, the engine, the tutor server and the UI, plus a real-browser test that plays a game on desktop and phone screen sizes.
+- **Reliable engine management.** One search at a time, timeouts at every stage, clean cancellation, and automatic recovery if the engine crashes or hangs.
+- **Accessible.** Full keyboard play, screen-reader labels for every square, spoken move announcements, and grade labels that don't rely on colour alone.
+- **Safe by design.** The OpenAI key never reaches the browser, every request is validated and rate-limited, and the app still works without any AI configured.
+
+---
+
+## From Capstone to Current Version
+
+ChessPal started in **2025** as a capstone project for CS 465 (Full Stack Development) at SNHU, built by **Chelsea Alysson Ongjoco** and **Ishmael Kwayisi** using agile practices. In **2026**, Chelsea audited that prototype and rebuilt it into the current cross-platform version.
+
+![ChessPal 2025 architecture, with the problems found in the 2026 audit marked in red](.github/readme/architecture-2025.png)
+
+| | 2025 prototype | 2026 version |
+|---|---|---|
+| Where it runs | Windows only (the server launched `stockfish.exe` for every request) | Any modern browser, desktop and mobile |
+| Chess rules | Hand-written; no castling, en passant or promotion | chess.js, complete rules, shared by browser and server |
+| AI advice | Two AI calls per hint, asked to grade moves itself, with no checking | One AI call with verified facts, then a fact checker and a safe fallback |
+| Testing | Manual, by reading logs | 340 automated tests, a browser test and a live reliability evaluation |
+| Hosting | Express server on Render | Static site plus one serverless function on Vercel |
+
+The full audit and redesign are documented in [CHESSPAL_OVERHAUL_REPORT.md](CHESSPAL_OVERHAUL_REPORT.md). The original 2025 design documents are in [docs/2025/](docs/2025/).
+
+---
+
+# Technical Documentation
+
+The rest of this page is for developers: how the tutor pipeline works, the design decisions, and how to run, test and deploy the project.
+
+## Features in Detail
 
 - **Play against Stockfish** with six strength levels, from *Beginner* (Stockfish Skill Level 0) to unrestricted *Maximum*. Play as White, Black or a random colour.
 - **Engine-verified AI tutor** on demand: a position summary, a grade for your last move, your opponent's threats, guidance for your next move, and the engine's best move with an explanation.
@@ -143,6 +208,10 @@ Using win % rather than raw centipawn loss avoids misleading labels in decided p
 
 ## Architecture
 
+![ChessPal 2026 architecture](.github/readme/architecture-2026.png)
+
+Simplified view:
+
 ```mermaid
 flowchart LR
     subgraph Browser
@@ -233,7 +302,7 @@ npm run test:browser -- --with-ai                  # also exercises your configu
 npm run test:browser -- --screenshots=./shots      # save screenshots
 ```
 
-The Vitest suite (277 tests) covers:
+The Vitest suite (340 tests in 19 files) covers:
 
 - **Chess rules:** legal/illegal moves, pins, FEN generation and round-trips, castling both sides, losing castling rights, castling through check, en passant and its expiry, promotion and underpromotion, check, checkmate, stalemate, insufficient material, threefold repetition, the fifty-move rule, SAN disambiguation and UCI ↔ SAN conversion.
 - **Real Stockfish** (WASM, running in Node through ChessPal's own engine client) on a set of deterministic positions in [tests/fixtures/positions.ts](tests/fixtures/positions.ts): hanging piece, fork, pin, mate in one, back-rank mate, mate threat, losing move, quiet positional move, equal position, castling, en passant and promotion. Also cancellation-and-drain, hard timeouts and every strength level.
