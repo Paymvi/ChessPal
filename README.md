@@ -6,7 +6,7 @@
 ![TypeScript](https://img.shields.io/badge/TypeScript-5.9-3178C6?logo=typescript&logoColor=white)
 ![Stockfish 19](https://img.shields.io/badge/Stockfish-19%20WebAssembly-654FF0?logo=webassembly&logoColor=white)
 ![OpenAI](https://img.shields.io/badge/OpenAI-Structured%20Outputs-412991?logo=openai&logoColor=white)
-![Tests](https://img.shields.io/badge/tests-340%20passing-2E7D32?logo=vitest&logoColor=white)
+![Tests](https://img.shields.io/badge/tests-343%20passing-2E7D32?logo=vitest&logoColor=white)
 ![Vercel](https://img.shields.io/badge/deploy-Vercel-000000?logo=vercel&logoColor=white)
 
 ![ChessPal: the tutor explains the position, grades your last move and recommends the next one](.github/readme/tutor-explanation.png)
@@ -55,8 +55,8 @@ Choose **your level** (New to chess, Beginner, Intermediate or Advanced) and the
 
 - **Runs entirely in the browser.** The Stockfish chess engine is compiled to WebAssembly and runs in a background Web Worker, so the board never freezes and the game works on Windows, Mac, Linux, iPhone and Android with no server-side engine.
 - **AI that is checked, not trusted.** The language model never decides a move, a grade or an evaluation. The server rebuilds the game itself, computes the facts with code, and a fact checker validates every explanation before it reaches the player.
-- **Measured reliability.** In a live evaluation of 350 tutor requests across 119 positions, first-try acceptance went from **47.4% to 94.3%** and fallbacks dropped from **22.9% to 0%** after fixing the fact checker's root causes. Full methodology: [TUTOR_RELIABILITY_REPORT.md](TUTOR_RELIABILITY_REPORT.md).
-- **340 automated tests** across chess rules, the engine, the tutor server and the UI, plus a real-browser test that plays a game on desktop and phone screen sizes.
+- **Measured reliability.** In a live evaluation of 350 tutor requests across 119 positions, first-try acceptance went from **47.4% to 94.3%** and fallbacks dropped from **22.9% to 0%** after fixing the fact checker's root causes. Switching to `gpt-6-luna` then raised first-try acceptance to **98.0%** with zero fallbacks, at about half the response time and a quarter of the cost. Full methodology: [TUTOR_RELIABILITY_REPORT.md](TUTOR_RELIABILITY_REPORT.md).
+- **343 automated tests** across chess rules, the engine, the tutor server and the UI, plus a real-browser test that plays a game on desktop and phone screen sizes.
 - **Reliable engine management.** One search at a time, timeouts at every stage, clean cancellation, and automatic recovery if the engine crashes or hangs.
 - **Accessible.** Full keyboard play, screen-reader labels for every square, spoken move announcements, and grade labels that don't rely on colour alone.
 - **Safe by design.** The OpenAI key never reaches the browser, every request is validated and rate-limited, and the app still works without any AI configured.
@@ -74,7 +74,7 @@ ChessPal started in **2025** as a capstone project for CS 465 (Full Stack Develo
 | Where it runs | Windows only (the server launched `stockfish.exe` for every request) | Any modern browser, desktop and mobile |
 | Chess rules | Hand-written; no castling, en passant or promotion | chess.js, complete rules, shared by browser and server |
 | AI advice | Two AI calls per hint, asked to grade moves itself, with no checking | One AI call with verified facts, then a fact checker and a safe fallback |
-| Testing | Manual, by reading logs | 340 automated tests, a browser test and a live reliability evaluation |
+| Testing | Manual, by reading logs | 343 automated tests, a browser test and a live reliability evaluation |
 | Hosting | Express server on Render | Static site plus one serverless function on Vercel |
 
 The full audit and redesign are documented in [CHESSPAL_OVERHAUL_REPORT.md](CHESSPAL_OVERHAUL_REPORT.md). The original 2025 design documents are in [docs/2025/](docs/2025/).
@@ -248,7 +248,7 @@ flowchart LR
 | UI | React 19, TypeScript 5.9, Vite 7, plain CSS, lucide-react icons |
 | Chess rules | chess.js 1.4 |
 | Engine | Stockfish 19 (lite, single-threaded WebAssembly) via the `stockfish` npm package, in a Web Worker |
-| AI | OpenAI Responses API (default model `gpt-5-mini`), Structured Outputs |
+| AI | OpenAI Responses API (default model `gpt-6-luna`), Structured Outputs |
 | Validation | zod 4 (API requests, model output, API responses) |
 | Server | Vercel Functions (Web-standard `Request`/`Response`), Node.js ≥ 20.19 |
 | Testing | Vitest 4, Testing Library, jsdom, real Stockfish in Node, Playwright (`playwright-core`) browser smoke test |
@@ -278,11 +278,11 @@ Without an `OPENAI_API_KEY`, everything still works and the tutor uses engine-on
 | Name | Required | Where | Purpose |
 |---|---|---|---|
 | `OPENAI_API_KEY` | No (needed for AI explanations) | Server only | OpenAI API key for the tutor |
-| `OPENAI_MODEL` | No | Server only | Model override. Default `gpt-5-mini`; any model supporting the Responses API and Structured Outputs works. |
+| `OPENAI_MODEL` | No | Server only | Model override. Default `gpt-6-luna`; any model supporting the Responses API and Structured Outputs works. |
 
 ```env
 OPENAI_API_KEY=your_key_here
-# OPENAI_MODEL=gpt-5-mini
+# OPENAI_MODEL=gpt-6-luna
 ```
 
 Never commit `.env` (it's in `.gitignore`). Only variables prefixed `CHESSPAL_PUBLIC_` can ever reach browser code, and ChessPal currently uses none.
@@ -302,7 +302,7 @@ npm run test:browser -- --with-ai                  # also exercises your configu
 npm run test:browser -- --screenshots=./shots      # save screenshots
 ```
 
-The Vitest suite (340 tests in 19 files) covers:
+The Vitest suite (343 tests in 20 files) covers:
 
 - **Chess rules:** legal/illegal moves, pins, FEN generation and round-trips, castling both sides, losing castling rights, castling through check, en passant and its expiry, promotion and underpromotion, check, checkmate, stalemate, insufficient material, threefold repetition, the fifty-move rule, SAN disambiguation and UCI ↔ SAN conversion.
 - **Real Stockfish** (WASM, running in Node through ChessPal's own engine client) on a set of deterministic positions in [tests/fixtures/positions.ts](tests/fixtures/positions.ts): hanging piece, fork, pin, mate in one, back-rank mate, mate threat, losing move, quiet positional move, equal position, castling, en passant and promotion. Also cancellation-and-drain, hard timeouts and every strength level.

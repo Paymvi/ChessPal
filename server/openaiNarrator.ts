@@ -22,10 +22,11 @@ export class NarratorError extends Error {
   }
 }
 
-export const DEFAULT_OPENAI_MODEL = 'gpt-5-mini';
+export const DEFAULT_OPENAI_MODEL = 'gpt-6-luna';
 
-function isReasoningModel(model: string): boolean {
-  return /^(gpt-5|o\d)/.test(model);
+/** GPT-5 and later, and the o-series, take `reasoning.effort` and reject `temperature`. */
+export function isReasoningModel(model: string): boolean {
+  return /^(gpt-([5-9]|[1-9]\d)|o\d)/.test(model);
 }
 
 /**
