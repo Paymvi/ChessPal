@@ -1,7 +1,7 @@
 // Web-standard (Request → Response) HTTP layer shared by the Vercel function
 // and the Vite dev/preview middleware, so local and production behave the same.
 
-import { MAX_REQUEST_BYTES } from '../src/shared/tutorProtocol.js';
+import { MAX_REQUEST_BYTES, OPENAI_KEY_HEADER, OPENAI_KEY_RE } from '../src/shared/tutorProtocol.js';
 import type { TutorService } from './tutorService.js';
 
 const JSON_HEADERS = {
@@ -60,7 +60,14 @@ export async function handleTutorHttp(request: Request, service: TutorService): 
       return error(400, 'invalid-json', 'Request body is not valid JSON.');
     }
 
-    const result = await service.handle({ body, clientId: clientIdFrom(request) });
+    // A player's own OpenAI key (optional). Format-checked here, then used for this request only:
+    // never logged, stored, cached or echoed back.
+    const rawKey = request.headers.get(OPENAI_KEY_HEADER)?.trim() || null;
+    if (rawKey && !OPENAI_KEY_RE.test(rawKey)) {
+      return error(400, 'invalid-api-key', 'That does not look like an OpenAI API key. Keys start with "sk-".');
+    }
+
+    const result = await service.handle({ body, clientId: clientIdFrom(request), apiKey: rawKey });
     return json(result.status, result.body, result.status === 429 ? { 'retry-after': '30' } : {});
   } catch (err) {
     // Log the error type only; never echo internals to the client.

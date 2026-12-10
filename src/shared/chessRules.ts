@@ -107,7 +107,7 @@ export function getOutcome(chess: Chess): GameOutcome | null {
 export function describeOutcome(outcome: GameOutcome): string {
   switch (outcome.kind) {
     case 'checkmate':
-      return `Checkmate — ${outcome.winner === 'w' ? 'White' : 'Black'} wins`;
+      return `Checkmate: ${outcome.winner === 'w' ? 'White' : 'Black'} wins`;
     case 'stalemate':
       return 'Draw by stalemate';
     case 'threefold-repetition':

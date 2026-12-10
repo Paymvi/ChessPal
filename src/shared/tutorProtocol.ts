@@ -11,6 +11,11 @@ export const MAX_PV_LENGTH = 24;
 export const MAX_MULTIPV = 5;
 export const MAX_REQUEST_BYTES = 64 * 1024;
 
+/** Header carrying a player's own OpenAI key (optional; used only for that one request, never stored or logged). */
+export const OPENAI_KEY_HEADER = 'x-openai-key';
+/** Shape of an OpenAI secret key (sk-… / sk-proj-…). A format check only; OpenAI decides if it's valid. */
+export const OPENAI_KEY_RE = /^sk-[A-Za-z0-9_-]{20,300}$/;
+
 const uciMove = z.string().regex(UCI_MOVE_RE, 'invalid UCI move');
 
 export const engineScoreSchema = z.object({

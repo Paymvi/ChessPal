@@ -75,6 +75,130 @@ button:disabled {
   margin-bottom: 2rem;
 }
 
+/* OpenAI key control: its own row in the top-right corner, so it never covers the title */
+.key-corner {
+  position: relative;
+  z-index: 20;
+  display: flex;
+  justify-content: flex-end;
+  margin-bottom: .75rem;
+}
+
+.key-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: .45rem;
+  padding: .5rem .9rem;
+  border-radius: 999px;
+  border: 1px solid #475569;
+  background: #1e293b;
+  color: #e2e8f0;
+  font-weight: 600;
+  font-size: .9rem;
+}
+
+.key-btn:hover {
+  background: #334155;
+}
+
+.key-btn-warn {
+  background: #f59e0b;
+  border-color: #fbbf24;
+  color: #1c1917;
+  box-shadow: 0 0 0 4px rgba(245, 158, 11, .25);
+}
+
+.key-btn-warn:hover {
+  background: #fbbf24;
+}
+
+.key-btn-ok {
+  border-color: #22c55e;
+}
+
+.key-pop {
+  position: absolute;
+  right: 0;
+  top: calc(100% + .5rem);
+  width: min(380px, calc(100vw - 2rem));
+  background: white;
+  color: #111827;
+  border-radius: 12px;
+  padding: 1rem;
+  box-shadow: 0 12px 32px rgba(0, 0, 0, .35);
+  text-align: left;
+}
+
+.key-text {
+  font-size: .92rem;
+  line-height: 1.45;
+  margin-bottom: .75rem;
+}
+
+.key-label {
+  display: block;
+  font-weight: 600;
+  font-size: .9rem;
+  margin-bottom: .35rem;
+}
+
+.key-row {
+  display: flex;
+  gap: .5rem;
+}
+
+.key-row input {
+  flex: 1;
+  min-width: 0;
+  padding: .55rem .6rem;
+  border: 1px solid #d1d5db;
+  border-radius: 8px;
+  font-size: 1rem; /* 16px avoids iOS zoom-on-focus */
+  color: #111827;
+}
+
+.key-save,
+.key-remove {
+  padding: .55rem 1rem;
+  border-radius: 8px;
+  font-weight: 700;
+  color: white;
+  background: #2563eb;
+}
+
+.key-save:hover,
+.key-remove:hover {
+  background: #1d4ed8;
+}
+
+.key-error {
+  color: #b91c1c;
+  font-size: .85rem;
+  margin-top: .4rem;
+}
+
+.key-help {
+  font-size: .8rem;
+  line-height: 1.4;
+  color: #4b5563;
+  margin-top: .6rem;
+}
+
+.key-help a {
+  color: #1d4ed8;
+}
+
+@media (max-width: 640px) {
+  .key-corner {
+    justify-content: center;
+  }
+  .key-pop {
+    left: 50%;
+    right: auto;
+    transform: translateX(-50%);
+  }
+}
+
 .main-grid {
   display: grid;
   grid-template-columns: minmax(0, 1fr);

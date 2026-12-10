@@ -106,7 +106,7 @@ export function buildFallbackNarrative(ctx: TutorContext): TutorNarrative {
 
   const line = ctx.candidates[0].lineSan.slice(0, 5).join(' ');
   let bestMoveExplanation = `Stockfish's top move is ${facts.bestMove.san}`;
-  bestMoveExplanation += traits.length > 0 ? ` — ${traits.join(', ')}.` : '. The reason is mainly positional rather than an immediate tactic.';
+  bestMoveExplanation += traits.length > 0 ? `: ${traits.join(', ')}.` : '. The reason is mainly positional rather than an immediate tactic.';
   if (traits.length > 0 && !best.capture && !best.check && !best.mate && facts.threats.length === 0) {
     bestMoveExplanation += ' There is no immediate tactic; it is a quiet, positional choice.';
   }

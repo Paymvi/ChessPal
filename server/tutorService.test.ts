@@ -138,6 +138,45 @@ describe('tutor service', () => {
     expect(validateNarrative(body.narrative, buildTutorContext(sampleRequest())).ok).toBe(true);
   });
 
+  it("uses a player's own key for that request only, over the server's", async () => {
+    const serverNarrator = narrator(goodNarrative());
+    const playerNarrator = narrator(goodNarrative());
+    const keys: string[] = [];
+    const service = createTutorService({
+      narrator: serverNarrator,
+      createNarrator: (k) => (keys.push(k), playerNarrator),
+      logger: silent,
+    });
+    const body = (await service.handle({ body: sampleRequest(), clientId: 'c1', apiKey: 'sk-player-key-0123456789abcdef' })).body as TutorResponse;
+    expect(body.source).toBe('ai');
+    expect(keys).toEqual(['sk-player-key-0123456789abcdef']);
+    expect(playerNarrator.calls).toBe(1);
+    expect(serverNarrator.calls).toBe(0);
+    expect(JSON.stringify(body)).not.toContain('sk-player');
+  });
+
+  it('gives AI explanations to a player with a key even when the server has none', async () => {
+    const service = createTutorService({ narrator: null, createNarrator: () => narrator(goodNarrative()), logger: silent });
+    expect(service.aiConfigured).toBe(false);
+    const withKey = (await service.handle({ body: sampleRequest(), clientId: 'c1', apiKey: 'sk-player-key-0123456789abcdef' })).body as TutorResponse;
+    expect(withKey.source).toBe('ai');
+  });
+
+  it("tells the player when OpenAI rejects their key (no retry)", async () => {
+    const n = narrator(new NarratorError('auth', 'rejected'));
+    const service = createTutorService({ narrator: null, createNarrator: () => n, logger: silent });
+    const body = (await service.handle({ body: sampleRequest(), clientId: 'c1', apiKey: 'sk-bad-key-0123456789abcdefgh' })).body as TutorResponse;
+    expect(n.calls).toBe(1);
+    expect(body.source).toBe('engine');
+    expect(body.notice).toMatch(/did not accept the API key you added/);
+  });
+
+  it('ignores player keys when no narrator factory is configured', async () => {
+    const service = createTutorService({ narrator: null, logger: silent });
+    const body = (await service.handle({ body: sampleRequest(), clientId: 'c1', apiKey: 'sk-player-key-0123456789abcdef' })).body as TutorResponse;
+    expect(body.notice).toMatch(/not configured/);
+  });
+
   it('builds a service without a key from env and never needs the key value elsewhere', () => {
     const warn = vi.fn();
     const service = createTutorServiceFromEnv({}, { ...silent, warn });

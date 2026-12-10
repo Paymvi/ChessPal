@@ -32,7 +32,7 @@ export const ENGINE_LEVEL_CONFIG: Record<EngineLevel, EngineLevelConfig> = {
   beginner: {
     label: 'Beginner',
     rating: 'for new players',
-    description: 'Stockfish Skill Level 0 — makes frequent mistakes.',
+    description: 'Stockfish Skill Level 0: makes frequent mistakes.',
     options: SKILL(0),
     depth: 8,
     movetime: 300,
@@ -40,7 +40,7 @@ export const ENGINE_LEVEL_CONFIG: Record<EngineLevel, EngineLevelConfig> = {
   casual: {
     label: 'Casual',
     rating: 'for improving players',
-    description: 'Stockfish Skill Level 4 — plays sensibly but misses tactics.',
+    description: 'Stockfish Skill Level 4: plays sensibly but misses tactics.',
     options: SKILL(4),
     depth: 10,
     movetime: 400,

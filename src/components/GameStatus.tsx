@@ -35,7 +35,7 @@ export function GameStatus({
     const title = outcome.kind === 'checkmate' ? 'Checkmate!' : 'Draw';
     const subtitle =
       outcome.kind === 'checkmate'
-        ? `${outcome.winner === 'w' ? 'White' : 'Black'} wins${outcome.winner === playerColor ? ' — well played!' : '.'}`
+        ? `${outcome.winner === 'w' ? 'White' : 'Black'} wins${outcome.winner === playerColor ? '. Well played!' : '.'}`
         : describeOutcome(outcome);
     return (
       <div className="game-over-banner" role="status">

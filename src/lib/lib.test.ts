@@ -66,7 +66,7 @@ describe('speech', () => {
     expect(describeMove({ ...base, san: 'exd5+', color: 'w', piece: 'p', to: 'd5', captured: 'p' } as PlayedMove, null)).toBe('White pawn takes pawn on d5, check.');
     expect(describeMove({ ...base, san: 'O-O', color: 'b', piece: 'k' } as PlayedMove, null)).toBe('Black castles kingside.');
     expect(describeMove({ ...base, san: 'Qh4#', color: 'b', piece: 'q', to: 'h4' } as PlayedMove, { kind: 'checkmate', winner: 'b' })).toBe(
-      'Black queen to h4. Checkmate — Black wins.',
+      'Black queen to h4. Checkmate: Black wins.',
     );
   });
 });

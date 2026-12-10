@@ -215,7 +215,7 @@ describe('game termination', () => {
   it("detects checkmate (fool's mate) and the winner", () => {
     const chess = play(['f2f3', 'e7e5', 'g2g4', 'd8h4']);
     expect(getOutcome(chess)).toEqual({ kind: 'checkmate', winner: 'b' });
-    expect(describeOutcome(getOutcome(chess)!)).toBe('Checkmate — Black wins');
+    expect(describeOutcome(getOutcome(chess)!)).toBe('Checkmate: Black wins');
   });
 
   it('detects stalemate', () => {

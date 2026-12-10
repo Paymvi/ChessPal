@@ -1,6 +1,6 @@
 // Browser client for POST /api/tutor (relative URL — works locally and on any deployment).
 
-import { tutorErrorSchema, tutorResponseSchema, type TutorRequest, type TutorResponse } from '../shared/tutorProtocol';
+import { OPENAI_KEY_HEADER, tutorErrorSchema, tutorResponseSchema, type TutorRequest, type TutorResponse } from '../shared/tutorProtocol';
 
 export class TutorRequestError extends Error {
   readonly code: string;
@@ -16,13 +16,22 @@ export interface TutorClient {
 }
 
 const FRIENDLY: Record<string, string> = {
-  'rate-limited': 'Too many hint requests — please wait a few seconds and try again.',
+  'rate-limited': 'Too many hint requests. Please wait a few seconds and try again.',
   network: 'Could not reach ChessPal. Check your connection and try again.',
   timeout: 'The tutor took too long to answer. Please try again.',
   'bad-response': 'The tutor sent an unexpected answer. Please try again.',
+  'invalid-api-key': 'The OpenAI API key you added doesn’t look right. Check it at the top of the page.',
 };
 
-export function createTutorClient(options: { endpoint?: string; timeoutMs?: number; fetchImpl?: typeof fetch } = {}): TutorClient {
+export function createTutorClient(
+  options: {
+    endpoint?: string;
+    timeoutMs?: number;
+    fetchImpl?: typeof fetch;
+    /** The player's own OpenAI key, read fresh for every request (null: use the server's, if any). */
+    getApiKey?: () => string | null;
+  } = {},
+): TutorClient {
   const endpoint = options.endpoint ?? '/api/tutor';
   const timeoutMs = options.timeoutMs ?? 70_000;
   const fetchImpl = options.fetchImpl ?? ((...args: Parameters<typeof fetch>) => fetch(...args));
@@ -47,9 +56,10 @@ export function createTutorClient(options: { endpoint?: string; timeoutMs?: numb
 
       let res: Response;
       try {
+        const apiKey = options.getApiKey?.() ?? null;
         res = await fetchImpl(endpoint, {
           method: 'POST',
-          headers: { 'content-type': 'application/json' },
+          headers: { 'content-type': 'application/json', ...(apiKey ? { [OPENAI_KEY_HEADER]: apiKey } : {}) },
           body: key,
           signal: controller.signal,
         });
@@ -78,8 +88,11 @@ export function createTutorClient(options: { endpoint?: string; timeoutMs?: numb
 
       const parsed = tutorResponseSchema.safeParse(body);
       if (!parsed.success) throw new TutorRequestError('bad-response', FRIENDLY['bad-response']);
-      if (cache.size > 100) cache.clear();
-      cache.set(key, parsed.data);
+      // Only AI answers are kept: an engine-only answer may change once a key is added or fixed.
+      if (parsed.data.source === 'ai') {
+        if (cache.size > 100) cache.clear();
+        cache.set(key, parsed.data);
+      }
       return parsed.data;
     },
   };

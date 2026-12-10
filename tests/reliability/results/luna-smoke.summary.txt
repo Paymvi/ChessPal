@@ -1,0 +1,21 @@
+=== luna-smoke — live gpt-6-luna, 12 requests ===
+ALL                    n=  12  first-pass  83.3%  retry  16.7%  fallback   0.0%  (retry fixed 2/2; error fallbacks 0)
+-- by corpus category
+opening                n=  12  first-pass  83.3%  retry  16.7%  fallback   0.0%  (retry fixed 2/2; error fallbacks 0)
+-- by game phase
+opening                n=  12  first-pass  83.3%  retry  16.7%  fallback   0.0%  (retry fixed 2/2; error fallbacks 0)
+-- by tutor level
+advanced               n=   3  first-pass  66.7%  retry  33.3%  fallback   0.0%  (retry fixed 1/1; error fallbacks 0)
+beginner               n=   3  first-pass 100.0%  retry   0.0%  fallback   0.0%  (retry fixed 0/0; error fallbacks 0)
+intermediate           n=   3  first-pass  66.7%  retry  33.3%  fallback   0.0%  (retry fixed 1/1; error fallbacks 0)
+new                    n=   3  first-pass 100.0%  retry   0.0%  fallback   0.0%  (retry fixed 0/0; error fallbacks 0)
+-- opening category by level
+opening/advanced       n=   3  first-pass  66.7%  retry  33.3%  fallback   0.0%  (retry fixed 1/1; error fallbacks 0)
+opening/beginner       n=   3  first-pass 100.0%  retry   0.0%  fallback   0.0%  (retry fixed 0/0; error fallbacks 0)
+opening/intermediate   n=   3  first-pass  66.7%  retry  33.3%  fallback   0.0%  (retry fixed 1/1; error fallbacks 0)
+opening/new            n=   3  first-pass 100.0%  retry   0.0%  fallback   0.0%  (retry fixed 0/0; error fallbacks 0)
+-- rules triggered on attempt 1 (2 rejected attempts; one count per rule per attempt)
+   spoiler                     1   50.0%
+   prose-move                  1   50.0%
+-- rules triggered on attempt 2 (0 rejected attempts; one count per rule per attempt)
+-- latency per request: median 3460 ms, p90 4744 ms

@@ -70,7 +70,10 @@ export interface TutorTrace {
 }
 
 export interface TutorServiceOptions {
+  /** Narrator using the deployment's own key (null when the server has none). */
   narrator: Narrator | null;
+  /** Builds a narrator from a player's own OpenAI key, for that request only. Without it, player keys are ignored. */
+  createNarrator?: (apiKey: string) => Narrator;
   /** Receives a trace for every answered request. Never includes secrets. */
   onTrace?: (trace: TutorTrace) => void;
   maxAttempts?: number;
@@ -87,7 +90,9 @@ export interface TutorServiceOptions {
 }
 
 export interface TutorService {
-  handle(input: { body: unknown; clientId: string }): Promise<ServiceResult>;
+  /** `apiKey`: the player's own OpenAI key, already format-checked by the HTTP layer. Never stored or logged. */
+  handle(input: { body: unknown; clientId: string; apiKey?: string | null }): Promise<ServiceResult>;
+  /** True when the deployment has its own key (players can still bring theirs). */
   readonly aiConfigured: boolean;
 }
 
@@ -143,20 +148,29 @@ function cacheKey(ctx: TutorContext): string {
   return createHash('sha256').update(material).digest('hex');
 }
 
+export const NOT_CONFIGURED_NOTICE =
+  'The AI tutor is not configured here, so this explanation was written directly from the engine analysis. Add an OpenAI API key (top of the page) for AI explanations.';
+export const USER_KEY_REJECTED_NOTICE =
+  'OpenAI did not accept the API key you added, so this explanation comes directly from the engine analysis. Check the key at the top of the page.';
+
 export function createTutorService(options: TutorServiceOptions): TutorService {
-  const narrator = options.narrator;
   const maxAttempts = options.maxAttempts ?? 2;
   const logger = options.logger ?? consoleLogger;
   const limiter = new RateLimiter(options.rateLimit?.requests ?? 20, options.rateLimit?.windowMs ?? 60_000, options.now);
   const cacheSize = options.cacheSize ?? 200;
   const cache = new Map<string, TutorResponse>();
 
-  async function narrate(ctx: TutorContext, attempts: AttemptTrace[]): Promise<{ response: TutorResponse; cacheable: boolean }> {
+  async function narrate(
+    narrator: Narrator | null,
+    usingPlayerKey: boolean,
+    ctx: TutorContext,
+    attempts: AttemptTrace[],
+  ): Promise<{ response: TutorResponse; cacheable: boolean }> {
     if (!narrator) {
       return {
         response: {
           source: 'engine',
-          notice: 'The AI tutor is not configured, so this explanation was generated directly from the engine analysis.',
+          notice: NOT_CONFIGURED_NOTICE,
           facts: ctx.facts,
           narrative: buildFallbackNarrative(ctx),
         },
@@ -187,7 +201,9 @@ export function createTutorService(options: TutorServiceOptions): TutorService {
     }
 
     const notice =
-      failure && failure.code === 'rate-limited'
+      failure && failure.code === 'auth' && usingPlayerKey
+        ? USER_KEY_REJECTED_NOTICE
+        : failure && failure.code === 'rate-limited'
         ? 'The AI tutor is busy right now, so this explanation comes directly from the engine analysis.'
         : failure
           ? 'The AI tutor is unavailable right now, so this explanation comes directly from the engine analysis.'
@@ -196,8 +212,8 @@ export function createTutorService(options: TutorServiceOptions): TutorService {
   }
 
   return {
-    aiConfigured: narrator !== null,
-    async handle({ body, clientId }) {
+    aiConfigured: options.narrator !== null,
+    async handle({ body, clientId, apiKey }) {
       if (!limiter.allow(clientId)) {
         return { status: 429, body: errorBody('rate-limited', 'Too many hint requests. Please wait a moment and try again.') };
       }
@@ -217,6 +233,10 @@ export function createTutorService(options: TutorServiceOptions): TutorService {
         throw err;
       }
 
+      // A player's own key wins over the deployment's: it's their quota.
+      const usingPlayerKey = Boolean(apiKey && options.createNarrator);
+      const narrator = usingPlayerKey ? options.createNarrator!(apiKey!) : options.narrator;
+
       const trace = (outcome: TutorTrace['outcome'], attempts: AttemptTrace[]) =>
         options.onTrace?.({ fen: ctx.fen, skill: ctx.request.skill, model: narrator?.model ?? null, outcome, attempts });
 
@@ -228,7 +248,7 @@ export function createTutorService(options: TutorServiceOptions): TutorService {
       }
 
       const attempts: AttemptTrace[] = [];
-      const { response, cacheable } = await narrate(ctx, attempts);
+      const { response, cacheable } = await narrate(narrator, usingPlayerKey, ctx, attempts);
       const last = attempts[attempts.length - 1];
       trace(!narrator ? 'engine-only' : response.source === 'engine' ? 'fallback' : last?.attempt === 1 ? 'first-pass' : 'retry', attempts);
       if (cacheable) {
@@ -251,7 +271,8 @@ export function createTutorServiceFromEnv(
   options: { verboseDiagnostics?: boolean } = {},
 ): TutorService {
   const apiKey = env.OPENAI_API_KEY?.trim();
-  if (!apiKey) logger.warn('OPENAI_API_KEY is not set — the tutor will use engine-only explanations');
-  const narrator = apiKey ? createOpenAINarrator({ apiKey, model: env.OPENAI_MODEL }) : null;
-  return createTutorService({ narrator, logger, verboseDiagnostics: options.verboseDiagnostics });
+  if (!apiKey) logger.warn('OPENAI_API_KEY is not set — the tutor will use engine-only explanations unless a player adds their own key');
+  const createNarrator = (key: string) => createOpenAINarrator({ apiKey: key, model: env.OPENAI_MODEL });
+  const narrator = apiKey ? createNarrator(apiKey) : null;
+  return createTutorService({ narrator, createNarrator, logger, verboseDiagnostics: options.verboseDiagnostics });
 }

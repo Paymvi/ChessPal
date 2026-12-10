@@ -1,0 +1,528 @@
+{
+ "label": "luna-smoke",
+ "model": "gpt-6-luna",
+ "runAt": "2026-12-09T21:47:28.675Z",
+ "records": [
+  {
+   "id": "op-after-d4",
+   "category": "opening",
+   "phase": "opening",
+   "tags": [
+    "first-move",
+    "center"
+   ],
+   "fen": "rnbqkbnr/pppppppp/8/8/3P4/8/PPP1PPPP/RNBQKBNR b KQkq - 0 1",
+   "san": [
+    "d4"
+   ],
+   "skill": "advanced",
+   "model": "gpt-6-luna",
+   "bestMove": "Nf6",
+   "lastMoveClassification": null,
+   "outcome": "retry",
+   "attempts": [
+    {
+     "attempt": 1,
+     "passed": false,
+     "failures": [
+      {
+       "rule": "spoiler",
+       "field": "guidance",
+       "message": "guidance reveals the best move Nf6; at this level it must stay hidden",
+       "token": "Nf6"
+      }
+     ],
+     "output": {
+      "summary": "The position is roughly equal after White’s d4. You have no pieces developed yet, while White has claimed central space; both kings are safe for now and can still castle.",
+      "lastMoveExplanation": null,
+      "opponentIdea": "White may support the d4 pawn with c4 or develop a knight to c3, increasing central control.",
+      "guidance": "Compare Nf6, d5, and e6 with king safety, the central pawn structure, and piece activity in mind; there is no concrete threat to answer. Look for development that contests White’s centre while keeping castling available.",
+      "bestMoveExplanation": "Nf6 is a quiet, positional choice, not a tactic. It develops your g8 knight, controls e4 and d5, gives the rook on h8 more scope, and protects your d7 and h7 pawns.",
+      "themes": [
+       "development",
+       "center-control",
+       "piece-activity",
+       "king-safety",
+       "pawn-structure"
+      ],
+      "caveat": null
+     }
+    },
+    {
+     "attempt": 2,
+     "passed": true,
+     "failures": [],
+     "output": {
+      "summary": "The position is roughly equal after White’s d4. Neither side has developed a piece or castled; White has a pawn in the centre, and both kings can still castle.",
+      "lastMoveExplanation": null,
+      "opponentIdea": "White may support the d4 pawn with c4 or develop a knight to c3, adding pressure in the centre.",
+      "guidance": "Compare d5 and e6 as candidate moves, weighing king safety, pawn structure, piece activity, and the absence of any concrete threat to answer. Keep development and control of the centre in view.",
+      "bestMoveExplanation": "Nf6 is a quiet, positional choice, not a tactic. It develops your g8 knight, controls e4 and d5, gives the rook on h8 more scope, and protects your d7 and h7 pawns.",
+      "themes": [
+       "development",
+       "center-control",
+       "piece-activity",
+       "king-safety",
+       "pawn-structure"
+      ],
+      "caveat": null
+     }
+    }
+   ],
+   "ms": 5598
+  },
+  {
+   "id": "op-after-d4",
+   "category": "opening",
+   "phase": "opening",
+   "tags": [
+    "first-move",
+    "center"
+   ],
+   "fen": "rnbqkbnr/pppppppp/8/8/3P4/8/PPP1PPPP/RNBQKBNR b KQkq - 0 1",
+   "san": [
+    "d4"
+   ],
+   "skill": "beginner",
+   "model": "gpt-6-luna",
+   "bestMove": "Nf6",
+   "lastMoveClassification": null,
+   "outcome": "first-pass",
+   "attempts": [
+    {
+     "attempt": 1,
+     "passed": true,
+     "failures": [],
+     "output": {
+      "summary": "Material is level, and the position is roughly equal. White has opened with d4 to occupy the centre; both sides still have all their pieces to develop.",
+      "lastMoveExplanation": null,
+      "opponentIdea": "White’s d4 move aims to claim central space.",
+      "guidance": "Play Nf6 to develop your g8 knight and contest the centre.",
+      "bestMoveExplanation": "Nf6 develops your g8 knight and controls the central squares e4 and d5. In the engine line, White continues with c4 and you reply e6. This is a quiet, positional choice, not a tactic.",
+      "themes": [
+       "development",
+       "center-control"
+      ],
+      "caveat": null
+     }
+    }
+   ],
+   "ms": 4004
+  },
+  {
+   "id": "op-after-d4",
+   "category": "opening",
+   "phase": "opening",
+   "tags": [
+    "first-move",
+    "center"
+   ],
+   "fen": "rnbqkbnr/pppppppp/8/8/3P4/8/PPP1PPPP/RNBQKBNR b KQkq - 0 1",
+   "san": [
+    "d4"
+   ],
+   "skill": "intermediate",
+   "model": "gpt-6-luna",
+   "bestMove": "Nf6",
+   "lastMoveClassification": null,
+   "outcome": "first-pass",
+   "attempts": [
+    {
+     "attempt": 1,
+     "passed": true,
+     "failures": [],
+     "output": {
+      "summary": "You are Black, and White has opened with d4, claiming space in the centre. The position is roughly equal, with both sides’ pieces still undeveloped.",
+      "lastMoveExplanation": null,
+      "opponentIdea": "White may reinforce the centre with c4 or develop a knight toward c3.",
+      "guidance": "Look at your development and how to contest the central squares. There is no immediate threat to deal with; aim to bring a piece into the game while keeping your king’s castling option available.",
+      "bestMoveExplanation": "Nf6 develops your knight from g8 and controls the central squares e4 and d5. It also protects your pawns on d7 and h7 and gives the rook on h8 more scope. This is a quiet, positional choice rather than a tactic.",
+      "themes": [
+       "development",
+       "center-control",
+       "king-safety"
+      ],
+      "caveat": "There is no forcing tactic here; Stockfish prefers a calm developing move."
+     }
+    }
+   ],
+   "ms": 2772
+  },
+  {
+   "id": "op-after-d4",
+   "category": "opening",
+   "phase": "opening",
+   "tags": [
+    "first-move",
+    "center"
+   ],
+   "fen": "rnbqkbnr/pppppppp/8/8/3P4/8/PPP1PPPP/RNBQKBNR b KQkq - 0 1",
+   "san": [
+    "d4"
+   ],
+   "skill": "new",
+   "model": "gpt-6-luna",
+   "bestMove": "Nf6",
+   "lastMoveClassification": null,
+   "outcome": "first-pass",
+   "attempts": [
+    {
+     "attempt": 1,
+     "passed": true,
+     "failures": [],
+     "output": {
+      "summary": "Material is equal, and the position is roughly even. White has moved a pawn into the centre with d4; both sides still need to bring out their pieces.",
+      "lastMoveExplanation": null,
+      "opponentIdea": "White’s d4 pawn takes space in the centre and aims to control e5 and c5.",
+      "guidance": "Play Nf6. It brings your knight into the game and helps control the centre.",
+      "bestMoveExplanation": "Play Nf6, moving your knight from g8 to f6. From f6 it controls the central squares e4 and d5, and gives your rook on h8 more room. White may play c4 next, but there is no immediate danger to stop; this is a quiet, positional move.",
+      "themes": [
+       "development",
+       "center-control",
+       "piece-activity"
+      ],
+      "caveat": null
+     }
+    }
+   ],
+   "ms": 3173
+  },
+  {
+   "id": "op-after-e4",
+   "category": "opening",
+   "phase": "opening",
+   "tags": [
+    "first-move",
+    "center"
+   ],
+   "fen": "rnbqkbnr/pppppppp/8/8/4P3/8/PPPP1PPP/RNBQKBNR b KQkq - 0 1",
+   "san": [
+    "e4"
+   ],
+   "skill": "advanced",
+   "model": "gpt-6-luna",
+   "bestMove": "e6",
+   "lastMoveClassification": null,
+   "outcome": "first-pass",
+   "attempts": [
+    {
+     "attempt": 1,
+     "passed": true,
+     "failures": [],
+     "output": {
+      "summary": "White has claimed space with e4, while the position remains roughly equal. No immediate threat or material imbalance demands attention; both kings are still uncastled and the pieces undeveloped.",
+      "lastMoveExplanation": null,
+      "opponentIdea": "White can reinforce the centre with d4 or develop a knight to c3 or f3. There is no verified immediate threat to meet.",
+      "guidance": "Compare king safety, the central pawn structure, piece activity and any concrete threats; your king can still castle, and nothing is currently under attack. Candidate moves to compare: e5, c5 and Nf6.",
+      "bestMoveExplanation": "e6 controls d5 and gives your queen on d8 and bishop on f8 more scope. It is a quiet positional choice, not a tactic.",
+      "themes": [
+       "center-control",
+       "development",
+       "king-safety",
+       "piece-activity"
+      ],
+      "caveat": "There is no forcing tactic here; Stockfish’s choice is a calm central move."
+     }
+    }
+   ],
+   "ms": 3479
+  },
+  {
+   "id": "op-after-e4",
+   "category": "opening",
+   "phase": "opening",
+   "tags": [
+    "first-move",
+    "center"
+   ],
+   "fen": "rnbqkbnr/pppppppp/8/8/4P3/8/PPPP1PPP/RNBQKBNR b KQkq - 0 1",
+   "san": [
+    "e4"
+   ],
+   "skill": "beginner",
+   "model": "gpt-6-luna",
+   "bestMove": "e6",
+   "lastMoveClassification": null,
+   "outcome": "first-pass",
+   "attempts": [
+    {
+     "attempt": 1,
+     "passed": true,
+     "failures": [],
+     "output": {
+      "summary": "Material is level and the position is roughly equal. White has placed a pawn in the centre with e4; both sides’ pieces are still undeveloped.",
+      "lastMoveExplanation": null,
+      "opponentIdea": null,
+      "guidance": "Play e6 to control the central square d5 and challenge White’s central presence.",
+      "bestMoveExplanation": "Play e6. It controls d5 and gives your queen on d8 and bishop on f8 more scope. After White plays d4, the engine line continues d5; this is a quiet, positional choice, not a tactic.",
+      "themes": [
+       "center-control",
+       "development"
+      ],
+      "caveat": null
+     }
+    }
+   ],
+   "ms": 3412
+  },
+  {
+   "id": "op-after-e4",
+   "category": "opening",
+   "phase": "opening",
+   "tags": [
+    "first-move",
+    "center"
+   ],
+   "fen": "rnbqkbnr/pppppppp/8/8/4P3/8/PPPP1PPP/RNBQKBNR b KQkq - 0 1",
+   "san": [
+    "e4"
+   ],
+   "skill": "intermediate",
+   "model": "gpt-6-luna",
+   "bestMove": "e6",
+   "lastMoveClassification": null,
+   "outcome": "first-pass",
+   "attempts": [
+    {
+     "attempt": 1,
+     "passed": true,
+     "failures": [],
+     "output": {
+      "summary": "White has opened with e4, claiming space in the centre. Material is level, and both sides still need to develop their pieces.",
+      "lastMoveExplanation": null,
+      "opponentIdea": "White may add another pawn to the centre with d4, so consider how you’ll contest the central squares.",
+      "guidance": "Look for a calm way to contest the centre while giving your queen and kingside bishop more room. There’s no immediate tactic or threat to answer; developing a knight and preparing to castle are also useful opening priorities.",
+      "bestMoveExplanation": "Play e6. It controls d5 and opens lines for your queen on d8 and bishop on f8, giving you a flexible way to challenge White’s central pawn. This is a quiet positional choice, not a tactic.",
+      "themes": [
+       "center-control",
+       "development",
+       "king-safety"
+      ],
+      "caveat": ""
+     }
+    }
+   ],
+   "ms": 3823
+  },
+  {
+   "id": "op-after-e4",
+   "category": "opening",
+   "phase": "opening",
+   "tags": [
+    "first-move",
+    "center"
+   ],
+   "fen": "rnbqkbnr/pppppppp/8/8/4P3/8/PPPP1PPP/RNBQKBNR b KQkq - 0 1",
+   "san": [
+    "e4"
+   ],
+   "skill": "new",
+   "model": "gpt-6-luna",
+   "bestMove": "e6",
+   "lastMoveClassification": null,
+   "outcome": "first-pass",
+   "attempts": [
+    {
+     "attempt": 1,
+     "passed": true,
+     "failures": [],
+     "output": {
+      "summary": "The material is level, and the position is roughly equal. Your opponent has a pawn on e4, so both sides are beginning to fight for the centre.",
+      "lastMoveExplanation": null,
+      "opponentIdea": "Your opponent may play d4 to add another pawn in the centre.",
+      "guidance": "Play e6. Your e-pawn helps control d5, a central square.",
+      "bestMoveExplanation": "Play e6. It helps control d5 and gives your queen on d8 and bishop on f8 more room to move. There is no tactic here; Stockfish prefers this quiet, positional move.",
+      "themes": [
+       "center-control",
+       "development",
+       "piece-activity"
+      ],
+      "caveat": null
+     }
+    }
+   ],
+   "ms": 3460
+  },
+  {
+   "id": "op-after-nf3",
+   "category": "opening",
+   "phase": "opening",
+   "tags": [
+    "first-move",
+    "development"
+   ],
+   "fen": "rnbqkbnr/pppppppp/8/8/8/5N2/PPPPPPPP/RNBQKB1R b KQkq - 1 1",
+   "san": [
+    "Nf3"
+   ],
+   "skill": "advanced",
+   "model": "gpt-6-luna",
+   "bestMove": "d5",
+   "lastMoveClassification": null,
+   "outcome": "first-pass",
+   "attempts": [
+    {
+     "attempt": 1,
+     "passed": true,
+     "failures": [],
+     "output": {
+      "summary": "The position is roughly equal after White’s Nf3. No pieces are under attack, and both sides have their full pawn structure; the opening choice is about central control and development.",
+      "lastMoveExplanation": null,
+      "opponentIdea": "White can build a central pawn presence with d4 or e4, while developing the remaining minor pieces and preparing to castle.",
+      "guidance": "Compare central control, piece activity, king safety, and pawn structure; there is no concrete threat to meet. Candidate moves to compare: Nf6 and e6.",
+      "bestMoveExplanation": "Stockfish’s choice, d5, claims a central square, controls e4, and opens more scope for your c8 bishop and d8 queen. This is a quiet positional choice, not a tactic.",
+      "themes": [
+       "center-control",
+       "development",
+       "piece-activity",
+       "king-safety"
+      ],
+      "caveat": null
+     }
+    }
+   ],
+   "ms": 2032
+  },
+  {
+   "id": "op-after-nf3",
+   "category": "opening",
+   "phase": "opening",
+   "tags": [
+    "first-move",
+    "development"
+   ],
+   "fen": "rnbqkbnr/pppppppp/8/8/8/5N2/PPPPPPPP/RNBQKB1R b KQkq - 1 1",
+   "san": [
+    "Nf3"
+   ],
+   "skill": "beginner",
+   "model": "gpt-6-luna",
+   "bestMove": "d5",
+   "lastMoveClassification": null,
+   "outcome": "first-pass",
+   "attempts": [
+    {
+     "attempt": 1,
+     "passed": true,
+     "failures": [],
+     "output": {
+      "summary": "Material is level, and the position is roughly equal. Both sides are just beginning to develop; the main feature is the fight for the centre.",
+      "lastMoveExplanation": null,
+      "opponentIdea": "Your opponent has developed the knight to f3 and can support a central advance such as d4.",
+      "guidance": "Play d5. It puts a pawn in the centre and contests space immediately.",
+      "bestMoveExplanation": "Play d5 to occupy the central square and control e4. In the line, your opponent can answer d4, and d5 gives your bishop on c8 and queen on d8 more scope. This is a quiet, positional move, not a tactic.",
+      "themes": [
+       "center-control",
+       "development",
+       "space"
+      ],
+      "caveat": null
+     }
+    }
+   ],
+   "ms": 1746
+  },
+  {
+   "id": "op-after-nf3",
+   "category": "opening",
+   "phase": "opening",
+   "tags": [
+    "first-move",
+    "development"
+   ],
+   "fen": "rnbqkbnr/pppppppp/8/8/8/5N2/PPPPPPPP/RNBQKB1R b KQkq - 1 1",
+   "san": [
+    "Nf3"
+   ],
+   "skill": "intermediate",
+   "model": "gpt-6-luna",
+   "bestMove": "d5",
+   "lastMoveClassification": null,
+   "outcome": "retry",
+   "attempts": [
+    {
+     "attempt": 1,
+     "passed": false,
+     "failures": [
+      {
+       "rule": "prose-move",
+       "field": "summary",
+       "message": "summary describes \"knight from b1 to f3\", which is not a legal move in any position under discussion",
+       "token": "knight from b1 to f3"
+      }
+     ],
+     "output": {
+      "summary": "The position is roughly equal, and you have all your pieces and pawns intact. White has developed the knight from b1 to f3, while both kings remain uncastled.",
+      "lastMoveExplanation": null,
+      "opponentIdea": "White’s knight on f3 helps control the centre and supports future development; there is no immediate threat to meet.",
+      "guidance": "Look for a way to contest the centre while opening lines for your undeveloped pieces. There is no tactic here; focus on sound development and keeping castling available.",
+      "bestMoveExplanation": "Play d5 to put a pawn in the centre and control e4. It also opens lines for your bishop on c8 and queen on d8; this is a quiet positional move, not a tactic.",
+      "themes": [
+       "center-control",
+       "development",
+       "piece-activity"
+      ],
+      "caveat": null
+     }
+    },
+    {
+     "attempt": 2,
+     "passed": true,
+     "failures": [],
+     "output": {
+      "summary": "The position is roughly equal, with material level. White’s knight is now on f3, and both kings remain uncastled.",
+      "lastMoveExplanation": null,
+      "opponentIdea": "White’s knight on f3 helps control the centre and supports future development; there is no immediate threat to meet.",
+      "guidance": "Look for a way to contest the centre while opening lines for your undeveloped pieces. There is no tactic here; focus on sound development and keeping castling available.",
+      "bestMoveExplanation": "Play d5 to put a pawn in the centre and control e4. It also gives more scope to your bishop on c8 and queen on d8; this is a quiet positional move, not a tactic.",
+      "themes": [
+       "center-control",
+       "development",
+       "piece-activity"
+      ],
+      "caveat": null
+     }
+    }
+   ],
+   "ms": 4744
+  },
+  {
+   "id": "op-after-nf3",
+   "category": "opening",
+   "phase": "opening",
+   "tags": [
+    "first-move",
+    "development"
+   ],
+   "fen": "rnbqkbnr/pppppppp/8/8/8/5N2/PPPPPPPP/RNBQKB1R b KQkq - 1 1",
+   "san": [
+    "Nf3"
+   ],
+   "skill": "new",
+   "model": "gpt-6-luna",
+   "bestMove": "d5",
+   "lastMoveClassification": null,
+   "outcome": "first-pass",
+   "attempts": [
+    {
+     "attempt": 1,
+     "passed": true,
+     "failures": [],
+     "output": {
+      "summary": "Material is equal, and the position is roughly even. You are both just starting to develop; your opponent has brought a knight to f3, and the center is still open.",
+      "lastMoveExplanation": null,
+      "opponentIdea": null,
+      "guidance": "Play d5 to put a pawn in the center and control e4.",
+      "bestMoveExplanation": "Play d5. Your pawn takes a central square, controls e4, and opens room for your bishop on c8 and queen on d8. After d4, the engine line continues with Bf5; this is a quiet, positional choice, not a tactic.",
+      "themes": [
+       "center-control",
+       "development"
+      ],
+      "caveat": null
+     }
+    }
+   ],
+   "ms": 2690
+  }
+ ]
+}

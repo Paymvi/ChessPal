@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useState } from 'react';
 import { ChessBoard } from './components/ChessBoard';
 import { AITutor } from './components/AITutor';
+import { ApiKeyPanel } from './components/ApiKeyPanel';
 import { MoveHistory } from './components/MoveHistory';
 import { AudioBtn } from './components/AudioBtn';
 import { GameSettings } from './components/GameSettings';
@@ -9,6 +10,7 @@ import { PositionAnalyzer } from './engine/analysis';
 import { createStockfishWorker } from './engine/createWorker';
 import { StockfishEngine } from './engine/stockfishEngine';
 import { useGameController, type GameServices } from './game/useGameController';
+import { loadApiKey } from './lib/apiKey';
 import { resolveSide, useSettings } from './lib/settings';
 import { speechSupported } from './lib/speech';
 import { SquareHighlightContext, useSquareHighlight } from './lib/squareHighlight';
@@ -18,7 +20,7 @@ import type { Square } from 'chess.js';
 
 function createDefaultServices(): GameServices {
   const engine = new StockfishEngine(createStockfishWorker);
-  return { engine, analyzer: new PositionAnalyzer(engine), tutor: createTutorClient() };
+  return { engine, analyzer: new PositionAnalyzer(engine), tutor: createTutorClient({ getApiKey: loadApiKey }) };
 }
 
 interface AppProps {
@@ -56,6 +58,7 @@ function App({ createServices = createDefaultServices }: AppProps) {
   return (
     <div className="page-container">
       <header>
+        <ApiKeyPanel />
         <h1 className="header-title">Chess with Built-In Tutor</h1>
         <p className="header-subtitle">Learn and improve your chess skills with real-time guidance</p>
       </header>

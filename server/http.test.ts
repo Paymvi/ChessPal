@@ -22,6 +22,33 @@ describe('tutor HTTP endpoint', () => {
     expect((await res.json()).facts.bestMove.san).toBe('Nf3');
   });
 
+  it("passes a player's key to the service for that request and never echoes it", async () => {
+    const seen: (string | null | undefined)[] = [];
+    const spy = { aiConfigured: false, handle: async (i: { body: unknown; clientId: string; apiKey?: string | null }) => (seen.push(i.apiKey), service.handle(i)) };
+    const key = 'sk-proj-abcdefghijklmnopqrstuvwxyz012345';
+    const res = await handleTutorHttp(req({ headers: { 'x-openai-key': `  ${key}  ` } }), spy);
+    expect(res.status).toBe(200);
+    expect(seen).toEqual([key]);
+    expect(await res.text()).not.toContain(key);
+  });
+
+  it('sends no key when the header is absent', async () => {
+    const seen: (string | null | undefined)[] = [];
+    const spy = { aiConfigured: false, handle: async (i: { body: unknown; clientId: string; apiKey?: string | null }) => (seen.push(i.apiKey), service.handle(i)) };
+    await handleTutorHttp(req(), spy);
+    expect(seen).toEqual([null]);
+  });
+
+  it('rejects a malformed key without echoing it', async () => {
+    for (const bad of ['not-a-key', 'sk-short', 'sk-has spaces inside the key value', 'sk-<script>alert(1)</script>xxxxxxxx']) {
+      const res = await handleTutorHttp(req({ headers: { 'x-openai-key': bad } }), service);
+      expect(res.status).toBe(400);
+      const text = await res.text();
+      expect(JSON.parse(text).error.code).toBe('invalid-api-key');
+      expect(text).not.toContain(bad);
+    }
+  });
+
   it('rejects other methods', async () => {
     const res = await handleTutorHttp(new Request('http://chesspal.test/api/tutor', { method: 'GET' }), service);
     expect(res.status).toBe(405);
